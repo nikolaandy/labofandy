@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lạm Phát - Bể Bơi</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+    color: #fff;
+    overflow: hidden;
+  }
+  h1 { font-size: 28px; margin-bottom: 10px; color: #e94560; }
+  .subtitle { font-size: 16px; color: #aaa; margin-bottom: 30px; }
+
+  .scene {
+    position: relative;
+    width: 500px;
+    height: 350px;
+    margin-top: 20px;
+  }
+
+  /* Pool */
+  .pool {
+    position: absolute;
+    bottom: 0;
+    left: 50px;
+    width: 400px;
+    height: 250px;
+    border: 6px solid #555;
+    border-top: none;
+    border-radius: 0 0 20px 20px;
+    background: rgba(255,255,255,0.05);
+    overflow: hidden;
+  }
+
+  /* Water */
+  .water {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 40%;
+    background: linear-gradient(180deg, rgba(0,150,255,0.6), rgba(0,80,200,0.8));
+    transition: height 1.5s ease-in-out;
+    border-radius: 0 0 14px 14px;
+  }
+  .water::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 0;
+    width: 200%;
+    height: 16px;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 30px,
+      rgba(255,255,255,0.15) 30px,
+      rgba(255,255,255,0.15) 60px
+    );
+    animation: wave 3s linear infinite;
+  }
+  @keyframes wave {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Sponge */
+  .sponge {
+    position: absolute;
+    width: 60px;
+    height: 40px;
+    background: #f5c542;
+    border-radius: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(40% - 20px);
+    transition: all 1.5s ease-in-out;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: #333;
+    z-index: 10;
+    box-shadow: 0 2px 10px rgba(245,197,66,0.4);
+  }
+  .sponge .dots {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .sponge .dots::before {
+    content: '• • •\A• • •\A• • •';
+    white-space: pre;
+    font-size: 8px;
+    color: rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    line-height: 12px;
+    padding-top: 4px;
+  }
+
+  /* Labels */
+  .label-water, .label-sponge, .label-tap {
+    position: absolute;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .label-water {
+    bottom: 20px;
+    right: -20px;
+    background: rgba(0,120,255,0.3);
+    color: #6ec6ff;
+    transform: translateX(100%);
+  }
+  .label-sponge {
+    top: 60px;
+    right: -20px;
+    background: rgba(245,197,66,0.3);
+    color: #f5c542;
+    transform: translateX(100%);
+  }
+  .label-tap {
+    top: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(233,69,96,0.3);
+    color: #e94560;
+    z-index: 3;
+  }
+
+  /* Tap / Money printer */
+  .tap {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+  }
+  .tap-pipe {
+    width: 20px;
+    height: 20px;
+    background: #888;
+    border-radius: 4px;
+  }
+  .tap-stream {
+    width: 6px;
+    height: 0;
+    background: linear-gradient(180deg, rgba(0,150,255,0.8), rgba(0,150,255,0.2));
+    transition: height 0.5s ease-in-out;
+    border-radius: 0 0 3px 3px;
+  }
+
+  /* Money icons falling */
+  .money {
+    position: absolute;
+    font-size: 20px;
+    opacity: 0;
+    z-index: 5;
+  }
+
+  /* States */
+  .scene.phase2 .water { height: 65%; }
+  .scene.phase2 .sponge {
+    width: 90px;
+    height: 55px;
+    bottom: calc(65% - 27px);
+  }
+  .scene.phase2 .tap-stream { height: 60px; }
+
+  .scene.phase3 .water { height: 88%; }
+  .scene.phase3 .sponge {
+    width: 140px;
+    height: 75px;
+    bottom: calc(88% - 37px);
+    background: #ff6b6b;
+    box-shadow: 0 2px 20px rgba(255,107,107,0.6);
+  }
+  .scene.phase3 .tap-stream { height: 100px; }
+
+  /* Info panel */
+  .info {
+    margin-top: 30px;
+    text-align: center;
+    min-height: 80px;
+  }
+  .info .phase-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #e94560;
+    margin-bottom: 8px;
+  }
+  .info .phase-desc {
+    font-size: 15px;
+    color: #ccc;
+    max-width: 500px;
+    line-height: 1.5;
+  }
+
+  /* Controls */
+  .controls {
+    margin-top: 25px;
+    display: flex;
+    gap: 12px;
+  }
+  .btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-print {
+    background: #e94560;
+    color: #fff;
+  }
+  .btn-print:hover { background: #ff6b81; transform: scale(1.05); }
+  .btn-reset {
+    background: #333;
+    color: #aaa;
+    border: 2px solid #555;
+  }
+  .btn-reset:hover { background: #444; color: #fff; }
+
+  /* Money rain animation */
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(200px) rotate(360deg); opacity: 0; }
+  }
+  .money.falling {
+    animation: fall 1.5s ease-in forwards;
+  }
+</style>
+</head>
+<body>
+  <h1>💧 BỂ BƠI LẠM PHÁT</h1>
+  <div class="subtitle">Nước = Tiền lưu thông &nbsp;|&nbsp; Bọt biển = Giá cả</div>
+
+  <div class="scene" id="scene">
+    <div class="pool">
+      <div class="water"></div>
+      <div class="sponge"><span style="z-index:2;position:relative;">GIÁ CẢ</span><div class="dots"></div></div>
+      <div class="label-water">💰 Tiền lưu thông</div>
+      <div class="label-sponge">🧽 Giá cả</div>
+    </div>
+    <div class="tap">
+      <div class="tap-pipe">🏦</div>
+      <div class="tap-stream"></div>
+      <div class="label-tap">🖨️ Máy in tiền</div>
+    </div>
+  </div>
+
+  <div class="info">
+    <div class="phase-title" id="phaseTitle">Trạng thái bình thường</div>
+    <div class="phase-desc" id="phaseDesc">Lượng tiền vừa đủ. Giá cả ổn định. Mọi thứ cân bằng.</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-print" id="printBtn">🖨️ IN THÊM TIỀN!</button>
+    <button class="btn btn-reset" id="resetBtn">🔄 Reset</button>
+  </div>
+
+  <script>
+    const scene = document.getElementById('scene');
+    const printBtn = document.getElementById('printBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const phaseTitle = document.getElementById('phaseTitle');
+    const phaseDesc = document.getElementById('phaseDesc');
+    let phase = 1;
+
+    const phases = {
+      1: {
+        title: 'Trạng thái bình thường',
+        desc: 'Lượng tiền vừa đủ. Giá cả ổn định. Mọi thứ cân bằng.'
+      },
+      2: {
+        title: '⚠️ In thêm tiền — Lạm phát!',
+        desc: 'Chính phủ in tiền để chi tiêu → nước dâng → bọt biển PHỒNG LÊN → giá cả TĂNG. Cốc cà phê từ 30k lên 50k.'
+      },
+      3: {
+        title: '🔥 SIÊU LẠM PHÁT — Sụp đổ!',
+        desc: 'In tiền không kiểm soát → nước tràn bể → bọt biển NỔ TUNG → tiền mất giá trị. Ổ bánh mì giá 1 triệu. Dân đốt tiền sưởi ấm vì rẻ hơn củi.'
+      }
+    };
+
+    function spawnMoney() {
+      const pool = document.querySelector('.pool');
+      for (let i = 0; i < 5; i++) {
+        const m = document.createElement('div');
+        m.className = 'money';
+        m.textContent = ['💵','💴','💶','💷','🪙'][Math.floor(Math.random()*5)];
+        m.style.left = (Math.random() * 350 + 20) + 'px';
+        m.style.top = '0px';
+        pool.appendChild(m);
+        setTimeout(() => { m.classList.add('falling'); }, i * 150);
+        setTimeout(() => { m.remove(); }, 2000);
+      }
+    }
+
+    printBtn.addEventListener('click', () => {
+      if (phase >= 3) return;
+      phase++;
+      scene.className = 'scene phase' + phase;
+      phaseTitle.textContent = phases[phase].title;
+      phaseDesc.textContent = phases[phase].desc;
+      spawnMoney();
+      if (phase === 3) {
+        printBtn.textContent = '💀 Hết cứu rồi...';
+        printBtn.style.background = '#666';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      phase = 1;
+      scene.className = 'scene';
+      phaseTitle.textContent = phases[1].title;
+      phaseDesc.textContent = phases[1].desc;
+      printBtn.textContent = '🖨️ IN THÊM TIỀN!';
+      printBtn.style.background = '#e94560';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Hành Trình Tiền Mất Giá</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a0f;
+    color: #fff;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 900px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  h1 {
+    font-size: clamp(20px, 5vw, 32px);
+    color: #e94560;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .subtitle {
+    font-size: clamp(12px, 3vw, 16px);
+    color: #666;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  /* === MAIN SCENE === */
+  .scene {
+    position: relative;
+    width: 100%;
+    max-width: 700px;
+    height: 50vh;
+    min-height: 280px;
+    max-height: 420px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  /* Economy bar (GDP) */
+  .economy {
+    position: absolute;
+    bottom: 0;
+    left: 8%;
+    width: 35%;
+    height: 40%;
+    background: linear-gradient(180deg, #4ecdc4, #2d8f8a);
+    border-radius: 12px 12px 0 0;
+    transition: all 1.5s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 10px;
+    box-shadow: 0 0 30px rgba(78,205,196,0.2);
+  }
+  .economy .bar-label {
+    font-size: clamp(10px, 2.5vw, 14px);
+    font-weight: 700;
+    color: rgba(0,0,0,0.6);
+    text-align: center;
+  }
+  .economy .bar-emoji {
+    font-size: clamp(20px, 5vw, 36px);
+    margin-bottom: 4px;
+  }
+
+  /* Money supply bar */
+  .money-supply {
+    position: absolute;
+    bottom: 0;
+    right: 8%;
+    width: 35%;
+    height: 40%;
+    background: linear-gradient(180deg, #e94560, #b8354c);
+    border-radius: 12px 12px 0 0;
+    transition: all 1.5s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 10px;
+    box-shadow: 0 0 30px rgba(233,69,96,0.2);
+  }
+  .money-supply .bar-label {
+    font-size: clamp(10px, 2.5vw, 14px);
+    font-weight: 700;
+    color: rgba(255,255,255,0.8);
+    text-align: center;
+  }
+  .money-supply .bar-emoji {
+    font-size: clamp(20px, 5vw, 36px);
+    margin-bottom: 4px;
+  }
+
+  /* Floating money */
+  .float-money {
+    position: absolute;
+    font-size: 24px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-120px) scale(0.5); }
+  }
+  @keyframes floatDown {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(80px) scale(0.3) rotate(180deg); }
+  }
+
+  /* Printer */
+  .printer {
+    position: absolute;
+    top: 5%;
+    right: 10%;
+    font-size: clamp(28px, 6vw, 48px);
+    opacity: 0.2;
+    transition: all 0.5s;
+  }
+  .printer.active {
+    opacity: 1;
+    animation: shake 0.3s infinite;
+  }
+  @keyframes shake {
+    0%,100% { transform: rotate(0deg); }
+    25% { transform: rotate(-5deg); }
+    75% { transform: rotate(5deg); }
+  }
+
+  /* People */
+  .people {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 1s;
+  }
+  .people .emoji { font-size: clamp(24px, 6vw, 40px); transition: all 1s; }
+  .people .mood {
+    font-size: clamp(10px, 2.5vw, 14px);
+    color: #999;
+    transition: all 1s;
+    text-align: center;
+  }
+
+  /* Gap indicator */
+  .gap-arrow {
+    position: absolute;
+    top: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transition: all 1s;
+  }
+  .gap-arrow .gap-text {
+    font-size: clamp(11px, 2.5vw, 15px);
+    color: #f5c542;
+    font-weight: 700;
+    text-align: center;
+  }
+  .gap-arrow .gap-icon { font-size: 24px; }
+
+  /* === INFO PANEL === */
+  .info {
+    width: 100%;
+    max-width: 700px;
+    margin-top: 16px;
+    min-height: 110px;
+  }
+  .info .step-label {
+    font-size: clamp(11px, 2.5vw, 14px);
+    color: #e94560;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .info .step-title {
+    font-size: clamp(18px, 4vw, 26px);
+    font-weight: 900;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .info .step-desc {
+    font-size: clamp(13px, 3vw, 17px);
+    color: #aaa;
+    line-height: 1.5;
+  }
+
+  /* === PROGRESS BAR === */
+  .progress-wrap {
+    width: 100%;
+    max-width: 700px;
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: #222;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4ecdc4, #e94560);
+    border-radius: 3px;
+    transition: width 0.8s ease;
+    width: 0%;
+  }
+  .progress-text {
+    font-size: 12px;
+    color: #555;
+    min-width: 40px;
+    text-align: right;
+  }
+
+  /* === CONTROLS === */
+  .controls {
+    margin-top: 16px;
+    display: flex;
+    gap: 12px;
+  }
+  .btn {
+    padding: 12px 32px;
+    border: none;
+    border-radius: 30px;
+    font-size: clamp(14px, 3vw, 17px);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-next {
+    background: #e94560;
+    color: #fff;
+  }
+  .btn-next:hover { background: #ff6b81; transform: scale(1.05); }
+  .btn-next:active { transform: scale(0.97); }
+  .btn-reset {
+    background: transparent;
+    color: #555;
+    border: 2px solid #333;
+  }
+  .btn-reset:hover { color: #999; border-color: #555; }
+
+  /* Year display */
+  .year-display {
+    position: absolute;
+    top: 5%;
+    left: 10%;
+    font-size: clamp(16px, 4vw, 28px);
+    font-weight: 900;
+    color: #333;
+    transition: all 1s;
+  }
+
+  /* Value labels on bars */
+  .bar-value {
+    font-size: clamp(14px, 3.5vw, 22px);
+    font-weight: 900;
+    color: rgba(255,255,255,0.9);
+    margin-bottom: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>📉 HÀNH TRÌNH TIỀN MẤT GIÁ</h1>
+  <div class="subtitle">Bấm "Tiếp theo" để xem từng giai đoạn</div>
+
+  <div class="scene" id="scene">
+    <div class="year-display" id="yearDisplay">🇻🇳 2015</div>
+    <div class="printer" id="printer">🖨️</div>
+
+    <div class="economy" id="economy">
+      <div class="bar-emoji">🏭</div>
+      <div class="bar-value" id="gdpValue">100%</div>
+      <div class="bar-label">GDP Thực<br>Nền kinh tế</div>
+    </div>
+
+    <div class="people" id="people">
+      <div class="emoji" id="peopleEmoji">😊</div>
+      <div class="mood" id="peopleMood">Bình thường</div>
+    </div>
+
+    <div class="money-supply" id="moneySupply">
+      <div class="bar-emoji">💵</div>
+      <div class="bar-value" id="m2Value">100%</div>
+      <div class="bar-label">Cung tiền M2<br>Tiền in ra</div>
+    </div>
+
+    <div class="gap-arrow" id="gapArrow">
+      <div class="gap-icon">⚠️</div>
+      <div class="gap-text" id="gapText">Khoảng cách = Lạm phát ẩn</div>
+    </div>
+  </div>
+
+  <div class="info">
+    <div class="step-label" id="stepLabel">Bước 0 / 8</div>
+    <div class="step-title" id="stepTitle">Điểm xuất phát: 2015</div>
+    <div class="step-desc" id="stepDesc">GDP và cung tiền M2 bằng nhau. Mọi thứ cân bằng. Bạn gửi 1 tỷ vào ngân hàng, lãi 5%/năm. Yên tâm.</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0%</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-next" id="nextBtn" onclick="nextStep()">Tiếp theo →</button>
+    <button class="btn btn-reset" onclick="resetAll()">↺ Lại từ đầu</button>
+  </div>
+</div>
+
+<script>
+const steps = [
+  {
+    year: "🇻🇳 2015",
+    gdpH: 40, m2H: 40, gdpVal: "100%", m2Val: "100%",
+    gap: false, printer: false,
+    emoji: "😊", mood: "Bình thường",
+    label: "Bước 0 / 8",
+    title: "Điểm xuất phát: 2015",
+    desc: "GDP và cung tiền M2 bằng nhau. Mọi thứ cân bằng. Bạn gửi 1 tỷ vào ngân hàng, lãi 5%/năm. Yên tâm.",
+    moneyRain: false
+  },
+  {
+    year: "📅 2015-2017",
+    gdpH: 45, m2H: 55, gdpVal: "113%", m2Val: "140%",
+    gap: true, gapText: "Chênh lệch bắt đầu!",
+    printer: true,
+    emoji: "🤔", mood: "Ơ sao giá tăng?",
+    label: "Bước 1 / 8",
+    title: "🖨️ Chính phủ bắt đầu in tiền",
+    desc: "M2 tăng ~15%/năm nhưng GDP chỉ tăng ~6-7%. Chênh lệch 8-9% mỗi năm. Phở từ 35k lên 45k. Bạn nghĩ 'bình thường thôi'.",
+    moneyRain: true
+  },
+  {
+    year: "📅 2017-2019",
+    gdpH: 50, m2H: 68, gdpVal: "127%", m2Val: "196%",
+    gap: true, gapText: "Khoảng cách ngày càng LỚN",
+    printer: true,
+    emoji: "😐", mood: "Sao cái gì cũng đắt?",
+    label: "Bước 2 / 8",
+    title: "📈 Khoảng cách nới rộng",
+    desc: "Cung tiền gần GẤP ĐÔI so với 2015. Giá nhà Hà Nội tăng 30-50%. Lương bạn tăng 10%. Bạn vẫn nghĩ 'do thị trường'.",
+    moneyRain: true
+  },
+  {
+    year: "📅 2019-2021",
+    gdpH: 52, m2H: 78, gdpVal: "135%", m2Val: "260%",
+    gap: true, gapText: "COVID → in thêm cực mạnh!",
+    printer: true,
+    emoji: "😰", mood: "Tiền đâu hết rồi?",
+    label: "Bước 3 / 8",
+    title: "🦠 COVID: In tiền cứu kinh tế",
+    desc: "Chính phủ bơm tiền hỗ trợ COVID. M2 tăng vọt. GDP gần như đứng yên. Khoảng cách NGOÁC MIỆNG. Giá BĐS, vàng, chứng khoán tăng điên.",
+    moneyRain: true
+  },
+  {
+    year: "📅 2021-2024",
+    gdpH: 55, m2H: 88, gdpVal: "148%", m2Val: "300%",
+    gap: true, gapText: "M2 gấp 3x! GDP chỉ gấp 1.5x",
+    printer: true,
+    emoji: "😢", mood: "Không mua nổi nhà nữa",
+    label: "Bước 4 / 8",
+    title: "🏠 Giá nhà bay xa tầm tay",
+    desc: "6,000 → 18,000 nghìn tỷ VND trong hệ thống. GẤP 3 LẦN. Nhà tăng 3-5x. Lương chỉ tăng 1.5x. Thế hệ trẻ: 'Bao giờ mua được nhà?'",
+    moneyRain: true
+  },
+  {
+    year: "🧮 BÀI TOÁN",
+    gdpH: 55, m2H: 88, gdpVal: "", m2Val: "",
+    gap: false, printer: false,
+    emoji: "🧐", mood: "Tính thử xem...",
+    label: "Bước 5 / 8",
+    title: "🧮 Gửi 1 tỷ tiết kiệm 10 năm",
+    desc: "Lãi 5%/năm → Sau 10 năm có 1.63 tỷ trên giấy. NHƯNG cung tiền tăng 13%/năm. Mất ròng 8%/năm. Sức mua thực chỉ còn... 460 triệu!",
+    moneyRain: false
+  },
+  {
+    year: "💀 SỰ THẬT",
+    gdpH: 30, m2H: 95, gdpVal: "460tr", m2Val: "1.63 tỷ",
+    gap: true, gapText: "NGHÈO ĐI 54% mà số lớn hơn!",
+    printer: false,
+    emoji: "😱", mood: "Bị lừa mà không biết!",
+    label: "Bước 6 / 8",
+    title: "💀 Ảo thuật của hệ thống",
+    desc: "Tài khoản hiện 1.63 tỷ — SỐ LỚN HƠN. Sức mua thực 460 triệu — NGHÈO HƠN 54%. Đó không phải lỗi bạn. Đó là THIẾT KẾ của hệ thống.",
+    moneyRain: false
+  },
+  {
+    year: "👥 AI THẮNG?",
+    gdpH: 30, m2H: 95, gdpVal: "Dân 😢", m2Val: "NH 😎",
+    gap: true, gapText: "Chuyển giao tài sản âm thầm",
+    printer: false,
+    emoji: "😤", mood: "Không ai bỏ phiếu cho cái này!",
+    label: "Bước 7 / 8",
+    title: "🏦 Ai hưởng lợi?",
+    desc: "Chính phủ — in tiền chi tiêu TRƯỚC khi lạm phát lan. Ngân hàng — nhận tiền mới ĐẦU TIÊN. Người vay nợ lớn — trả bằng tiền rẻ hơn. Còn bạn? Bạn trả thuế vô hình.",
+    moneyRain: false
+  },
+  {
+    year: "🤔 VẬY THÌ...",
+    gdpH: 50, m2H: 50, gdpVal: "???", m2Val: "???",
+    gap: false, printer: false,
+    emoji: "🤔", mood: "",
+    label: "Bước 8 / 8",
+    title: "Có loại tiền nào KHÔNG AI in thêm được?",
+    desc: "Một loại tiền mà: cung cố định, không ai kiểm soát, không chính phủ nào in thêm được, minh bạch 100%... Loại tiền đó có tồn tại không?",
+    moneyRain: false
+  }
+];
+
+let current = 0;
+
+const economy = document.getElementById('economy');
+const moneySupply = document.getElementById('moneySupply');
+const yearDisplay = document.getElementById('yearDisplay');
+const printer = document.getElementById('printer');
+const peopleEmoji = document.getElementById('peopleEmoji');
+const peopleMood = document.getElementById('peopleMood');
+const gapArrow = document.getElementById('gapArrow');
+const gapText = document.getElementById('gapText');
+const gdpValue = document.getElementById('gdpValue');
+const m2Value = document.getElementById('m2Value');
+const stepLabel = document.getElementById('stepLabel');
+const stepTitle = document.getElementById('stepTitle');
+const stepDesc = document.getElementById('stepDesc');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+const nextBtn = document.getElementById('nextBtn');
+const scene = document.getElementById('scene');
+
+function applyStep(i) {
+  const s = steps[i];
+
+  yearDisplay.textContent = s.year;
+  economy.style.height = s.gdpH + '%';
+  moneySupply.style.height = s.m2H + '%';
+  gdpValue.textContent = s.gdpVal;
+  m2Value.textContent = s.m2Val;
+
+  printer.classList.toggle('active', !!s.printer);
+  gapArrow.style.opacity = s.gap ? '1' : '0';
+  if (s.gapText) gapText.textContent = s.gapText;
+
+  peopleEmoji.textContent = s.emoji;
+  peopleMood.textContent = s.mood;
+
+  stepLabel.textContent = s.label;
+  stepTitle.textContent = s.title;
+  stepDesc.textContent = s.desc;
+
+  const pct = Math.round((i / (steps.length - 1)) * 100);
+  progressFill.style.width = pct + '%';
+  progressText.textContent = pct + '%';
+
+  if (i >= steps.length - 1) {
+    nextBtn.textContent = '₿ Phần tiếp theo...';
+    nextBtn.style.background = '#f5c542';
+    nextBtn.style.color = '#000';
+  } else {
+    nextBtn.textContent = 'Tiếp theo →';
+    nextBtn.style.background = '#e94560';
+    nextBtn.style.color = '#fff';
+  }
+
+  if (s.moneyRain) spawnMoney();
+}
+
+function spawnMoney() {
+  const emojis = ['💵','💴','💶','💷','🪙','💸'];
+  for (let i = 0; i < 6; i++) {
+    const el = document.createElement('div');
+    el.className = 'float-money';
+    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.right = (5 + Math.random()*35) + '%';
+    el.style.bottom = '10%';
+    el.style.fontSize = (16 + Math.random()*16) + 'px';
+    el.style.animation = `floatUp ${1+Math.random()*1.5}s ease-out forwards`;
+    el.style.animationDelay = (i * 0.15) + 's';
+    scene.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+}
+
+function nextStep() {
+  if (current < steps.length - 1) {
+    current++;
+    applyStep(current);
+  }
+}
+
+function resetAll() {
+  current = 0;
+  applyStep(0);
+}
+
+// Keyboard & swipe
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') nextStep();
+  if (e.key === 'ArrowLeft' && current > 0) { current--; applyStep(current); }
+});
+
+let touchX = 0;
+document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchX - e.changedTouches[0].clientX;
+  if (diff > 50) nextStep();
+  if (diff < -50 && current > 0) { current--; applyStep(current); }
+});
+
+applyStep(0);
+</script>
+</body>
+</html>

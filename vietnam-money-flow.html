@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Tiền Được Tạo Ra Ở Việt Nam</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;600;700;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;user-select:none}
+  body{
+    font-family:'Inter',sans-serif;
+    background:#0c0a08;
+    color:#e8dcc8;
+    overflow-x:hidden;
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .container{width:100%;max-width:950px;padding:16px;display:flex;flex-direction:column;align-items:center}
+
+  /* Roman decorative border */
+  .roman-border{
+    position:relative;
+    border:2px solid #8b7355;
+    border-radius:12px;
+    padding:4px;
+  }
+  .roman-border::before{
+    content:'';position:absolute;inset:4px;
+    border:1px solid rgba(139,115,85,0.3);
+    border-radius:8px;
+    pointer-events:none;
+  }
+
+  /* Header */
+  h1{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(18px,4.5vw,32px);
+    color:#d4a847;
+    text-align:center;
+    margin-bottom:4px;
+    text-shadow:0 0 20px rgba(212,168,71,0.3);
+    letter-spacing:2px;
+  }
+  .subtitle{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(11px,2.5vw,15px);
+    color:#8b7355;
+    margin-bottom:16px;
+    text-align:center;
+    letter-spacing:3px;
+    text-transform:uppercase;
+  }
+
+  /* Laurel wreath decoration */
+  .laurel{font-size:clamp(14px,3vw,20px);color:#d4a847}
+
+  /* SCENE */
+  .scene{
+    position:relative;
+    width:100%;
+    height:55vh;
+    min-height:340px;
+    max-height:520px;
+    background:linear-gradient(180deg,#0c0a08 0%,#1a150e 50%,#0c0a08 100%);
+    overflow:hidden;
+  }
+  /* Roman pillar decorations */
+  .scene::before,.scene::after{
+    content:'🏛️';
+    position:absolute;
+    bottom:8px;
+    font-size:clamp(20px,4vw,32px);
+    opacity:0.08;
+  }
+  .scene::before{left:8px}
+  .scene::after{right:8px}
+
+  /* Mosaic floor pattern */
+  .mosaic{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    height:30px;
+    background:repeating-linear-gradient(
+      90deg,
+      rgba(139,115,85,0.1) 0px,
+      rgba(139,115,85,0.1) 20px,
+      rgba(212,168,71,0.05) 20px,
+      rgba(212,168,71,0.05) 40px
+    );
+    border-top:1px solid rgba(139,115,85,0.2);
+  }
+
+  /* ENTITIES */
+  .entity{
+    position:absolute;
+    display:flex;flex-direction:column;align-items:center;
+    transition:all 1s ease;
+    opacity:0.25;
+    transform:scale(0.85);
+  }
+  .entity.active{opacity:1;transform:scale(1)}
+  .entity .icon{
+    width:clamp(54px,13vw,88px);
+    height:clamp(54px,13vw,88px);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(26px,6.5vw,42px);
+    border:3px solid rgba(139,115,85,0.3);
+    transition:all 0.8s;
+    position:relative;
+    box-shadow:inset 0 0 20px rgba(0,0,0,0.5);
+  }
+  .entity.active .icon{
+    border-color:#d4a847;
+    box-shadow:0 0 30px rgba(212,168,71,0.25), inset 0 0 20px rgba(0,0,0,0.3);
+  }
+  .entity .name{
+    margin-top:6px;
+    font-family:'Inter',sans-serif;
+    font-size:clamp(9px,2.2vw,13px);
+    font-weight:600;
+    text-align:center;
+    color:#6b5a42;
+    transition:color 0.5s;
+    letter-spacing:0.5px;
+  }
+  .entity.active .name{color:#d4a847}
+
+  /* Entity positions */
+  .e-treasury{top:6%;left:5%}
+  .e-treasury .icon{background:linear-gradient(135deg,#2a2015,#1a150e)}
+  .e-banks{top:6%;left:50%;transform:translateX(-50%) scale(0.85)}
+  .e-banks.active{transform:translateX(-50%) scale(1)}
+  .e-banks .icon{background:linear-gradient(135deg,#1f1a25,#15101a)}
+  .e-nhnn{top:6%;right:5%}
+  .e-nhnn .icon{background:linear-gradient(135deg,#2a1515,#1a0e0e)}
+  .e-you{bottom:10%;left:50%;transform:translateX(-50%) scale(0.85)}
+  .e-you.active{transform:translateX(-50%) scale(1)}
+  .e-you .icon{background:linear-gradient(135deg,#152a1a,#0e1a10)}
+
+  /* SVG Arrows */
+  svg.arrows{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:4}
+  svg.arrows path{
+    fill:none;stroke:#3a3025;stroke-width:2;stroke-dasharray:8 4;
+    opacity:0;transition:opacity 0.8s, stroke 0.5s;
+  }
+  svg.arrows path.active{opacity:1;stroke:#d4a847}
+
+  /* Flow labels */
+  .flow-label{
+    position:absolute;
+    background:rgba(212,168,71,0.1);
+    border:1px solid rgba(212,168,71,0.25);
+    border-radius:8px;
+    padding:5px 10px;
+    font-size:clamp(9px,2.1vw,12px);
+    color:#d4a847;
+    font-weight:600;
+    text-align:center;
+    opacity:0;transition:opacity 0.8s;
+    z-index:8;
+    max-width:150px;
+    line-height:1.3;
+    font-family:'Inter',sans-serif;
+  }
+  .flow-label.active{opacity:1}
+
+  /* Channel badges (3 channels of NHNN) */
+  .channel-badge{
+    position:absolute;
+    background:rgba(212,168,71,0.08);
+    border:1px solid rgba(212,168,71,0.2);
+    border-radius:10px;
+    padding:8px 12px;
+    opacity:0;transition:all 0.8s;
+    z-index:9;
+    text-align:center;
+  }
+  .channel-badge.active{opacity:1}
+  .channel-badge .ch-icon{font-size:clamp(16px,4vw,24px);margin-bottom:2px}
+  .channel-badge .ch-name{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(8px,2vw,11px);
+    color:#d4a847;
+    font-weight:700;
+    line-height:1.2;
+  }
+  .channel-badge .ch-desc{font-size:clamp(7px,1.8vw,10px);color:#8b7355;margin-top:2px;line-height:1.2}
+
+  /* Travel items */
+  .travel-item{
+    position:absolute;
+    font-size:clamp(18px,4vw,28px);
+    opacity:0;z-index:10;
+    pointer-events:none;
+  }
+
+  /* Money burst */
+  @keyframes floatAway{
+    0%{opacity:1;transform:translate(0,0) scale(1)}
+    100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0.3)}
+  }
+  @keyframes coinSpin{
+    0%{transform:rotateY(0deg)}
+    100%{transform:rotateY(360deg)}
+  }
+
+  /* Quote box - Roman scroll style */
+  .quote-box{
+    position:absolute;
+    bottom:2%;left:50%;transform:translateX(-50%);
+    background:linear-gradient(135deg,rgba(26,21,14,0.95),rgba(12,10,8,0.95));
+    border:1px solid rgba(212,168,71,0.3);
+    border-radius:8px;
+    padding:10px 16px;
+    font-size:clamp(10px,2.2vw,13px);
+    color:#c4b49a;
+    text-align:center;
+    max-width:90%;
+    opacity:0;transition:opacity 0.8s;
+    z-index:20;
+    line-height:1.4;
+    font-style:italic;
+  }
+  .quote-box.active{opacity:1}
+  .quote-box em{color:#d4a847;font-style:normal;font-weight:700}
+
+  /* Comparison indicator */
+  .compare-badge{
+    position:absolute;
+    top:50%;left:50%;transform:translate(-50%,-50%);
+    background:rgba(212,168,71,0.1);
+    border:2px solid rgba(212,168,71,0.4);
+    border-radius:50%;
+    width:clamp(50px,12vw,80px);
+    height:clamp(50px,12vw,80px);
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    opacity:0;transition:all 0.8s;
+    z-index:15;
+  }
+  .compare-badge.active{opacity:1}
+  .compare-badge .cb-icon{font-size:clamp(18px,4vw,28px)}
+  .compare-badge .cb-text{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(7px,1.8vw,10px);
+    color:#d4a847;
+    font-weight:700;
+  }
+
+  /* INFO PANEL */
+  .info{width:100%;max-width:950px;margin-top:12px;min-height:100px;padding:0 4px}
+  .step-badge{
+    display:inline-block;
+    background:linear-gradient(135deg,#d4a847,#b8903a);
+    color:#0c0a08;
+    font-family:'Inter',sans-serif;
+    font-size:clamp(10px,2.5vw,13px);
+    font-weight:700;
+    padding:3px 14px;
+    border-radius:20px;
+    margin-bottom:6px;
+    letter-spacing:1px;
+  }
+  .step-title{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(16px,3.5vw,24px);
+    font-weight:700;
+    margin-bottom:4px;
+    line-height:1.2;
+    color:#e8dcc8;
+  }
+  .step-desc{
+    font-size:clamp(12px,2.8vw,16px);
+    color:#a0947e;
+    line-height:1.5;
+  }
+
+  /* PROGRESS */
+  .progress-wrap{width:100%;max-width:950px;margin-top:10px;display:flex;align-items:center;gap:8px}
+  .progress-bar{flex:1;height:4px;background:#1a150e;border-radius:2px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#8b7355,#d4a847);transition:width 0.8s;width:0%}
+  .progress-text{font-size:11px;color:#5a4d3a;min-width:35px;text-align:right;font-family:'Inter',sans-serif}
+
+  /* CONTROLS */
+  .controls{margin-top:12px;display:flex;gap:10px}
+  .btn{
+    padding:10px 28px;border:none;border-radius:25px;
+    font-size:clamp(13px,3vw,16px);font-weight:700;
+    cursor:pointer;transition:all 0.3s;font-family:'Inter',sans-serif;
+    letter-spacing:1px;
+  }
+  .btn-next{
+    background:linear-gradient(135deg,#d4a847,#b8903a);
+    color:#0c0a08;
+    box-shadow:0 4px 15px rgba(212,168,71,0.3);
+  }
+  .btn-next:hover{transform:scale(1.05);box-shadow:0 6px 25px rgba(212,168,71,0.4)}
+  .btn-next:active{transform:scale(0.97)}
+  .btn-back{background:transparent;color:#5a4d3a;border:2px solid #2a2015}
+  .btn-back:hover{color:#8b7355;border-color:#5a4d3a}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="laurel" style="text-align:center">🏛️ ⚜️ 🏛️</div>
+  <h1>TIỀN ĐỒNG SINH RA TỪ ĐÂU?</h1>
+  <div class="subtitle">⸻ Hệ thống Ngân hàng Nhà nước Việt Nam ⸻</div>
+
+  <div class="scene roman-border" id="scene">
+    <div class="mosaic"></div>
+
+    <svg class="arrows" viewBox="0 0 1000 600" preserveAspectRatio="none">
+      <path id="a1" d="M200,110 Q400,70 480,110"/>
+      <path id="a2" d="M540,110 Q700,70 830,110"/>
+      <path id="a3" d="M830,155 Q700,195 540,155"/>
+      <path id="a4" d="M500,170 Q500,350 500,470"/>
+      <path id="a5" d="M150,190 Q150,400 440,480"/>
+    </svg>
+
+    <!-- ENTITIES -->
+    <div class="entity e-treasury" id="treasury">
+      <div class="icon">🏛️</div>
+      <div class="name">Bộ Tài Chính<br>Việt Nam</div>
+    </div>
+    <div class="entity e-banks" id="banks">
+      <div class="icon">🏦</div>
+      <div class="name">NHTM<br>VCB · BIDV · Vietin</div>
+    </div>
+    <div class="entity e-nhnn" id="nhnn">
+      <div class="icon">🖨️</div>
+      <div class="name">Ngân Hàng<br>Nhà Nước (NHNN)</div>
+    </div>
+    <div class="entity e-you" id="you">
+      <div class="icon">👤</div>
+      <div class="name">BẠN<br>Người dân VN</div>
+    </div>
+
+    <!-- FLOW LABELS -->
+    <div class="flow-label" id="fl1" style="top:1%;left:25%">📜 TPCP<br>(Giấy nợ)</div>
+    <div class="flow-label" id="fl2" style="top:1%;right:15%">📜 Bán TPCP<br>cho NHNN</div>
+    <div class="flow-label" id="fl3" style="top:30%;right:10%">💰 Tiền đồng<br>mới sinh ra</div>
+    <div class="flow-label" id="fl4" style="top:42%;left:50%;transform:translateX(-50%)">💵 TIỀN ĐỒNG<br>TỪ HƯ KHÔNG</div>
+    <div class="flow-label" id="fl5" style="bottom:16%;left:6%">💀 Bạn trả<br>bằng THUẾ</div>
+
+    <!-- 3 CHANNELS -->
+    <div class="channel-badge" id="ch1" style="top:35%;right:28%">
+      <div class="ch-icon">📊</div>
+      <div class="ch-name">Kênh 1: OMO</div>
+      <div class="ch-desc">Mua TPCP trên<br>thị trường mở</div>
+    </div>
+    <div class="channel-badge" id="ch2" style="top:52%;right:22%">
+      <div class="ch-icon">🔄</div>
+      <div class="ch-name">Kênh 2: Tái cấp vốn</div>
+      <div class="ch-desc">Cho NHTM vay<br>(vd: SCB - Vạn Thịnh Phát)</div>
+    </div>
+    <div class="channel-badge" id="ch3" style="top:35%;left:5%">
+      <div class="ch-icon">💱</div>
+      <div class="ch-name">Kênh 3: Mua ngoại tệ</div>
+      <div class="ch-desc">Xuất siêu → in VND<br>mua USD</div>
+    </div>
+
+    <!-- Compare badge -->
+    <div class="compare-badge" id="compareBadge">
+      <div class="cb-icon">⚖️</div>
+      <div class="cb-text">GIỐNG<br>NHAU</div>
+    </div>
+
+    <!-- QUOTE -->
+    <div class="quote-box" id="quoteBox">
+      <em>"Khác TÊN GỌI. Cùng BẢN CHẤT.<br>Fed là tư nhân. NHNN là nhà nước.<br>Nhưng cả hai đều TẠO TIỀN TỪ HƯ KHÔNG."</em>
+    </div>
+  </div>
+
+  <div class="info">
+    <div class="step-badge" id="stepBadge">KHỞI ĐẦU</div>
+    <div class="step-title" id="stepTitle">🇻🇳 Phiên bản Việt Nam</div>
+    <div class="step-desc" id="stepDesc">"Nước Mỹ thì xa. Việt Nam mình chắc khác." — KHÔNG. Hãy xem. Bấm "Tiếp theo" để đi từng bước.</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0%</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-next" id="nextBtn" onclick="nextStep()">Tiếp theo →</button>
+    <button class="btn btn-back" onclick="prevStep()">← Quay lại</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const scene=$('scene');
+
+const positions={
+  treasury:{x:12,y:13},
+  banks:{x:48,y:13},
+  nhnn:{x:82,y:13},
+  you:{x:48,y:82}
+};
+
+const steps=[
+  {
+    active:[],arrows:[],labels:[],channels:[],quote:false,compare:false,
+    badge:"KHỞI ĐẦU",
+    title:"🇻🇳 Phiên bản Việt Nam",
+    desc:"\"Nước Mỹ thì xa. Việt Nam mình chắc khác.\" — KHÔNG. Hãy xem 4 nhân vật: Bộ Tài Chính, Ngân hàng thương mại, NHNN, và BẠN."
+  },
+  {
+    active:['treasury'],arrows:['a1'],labels:['fl1'],channels:[],quote:false,compare:false,
+    badge:"BƯỚC I",
+    title:"📜 Bộ Tài Chính phát hành TPCP",
+    desc:"GIỐNG NHAU. Bộ Tài Chính VN phát hành Trái phiếu Chính phủ — cũng là GIẤY NỢ. \"Cho tôi vay tiền, tôi sẽ trả bằng thuế của người dân trong tương lai.\"",
+    animate:{emoji:'📜',from:'treasury',to:'banks'}
+  },
+  {
+    active:['treasury','banks'],arrows:['a1','a2'],labels:['fl1','fl2'],channels:[],quote:false,compare:false,
+    badge:"BƯỚC II",
+    title:"🏦 Ngân hàng thương mại MUA TPCP",
+    desc:"GIỐNG NHAU. Vietcombank, BIDV, VietinBank mua TPCP đó. Cũng ở giữa kiếm lời. Luôn luôn ở giữa.",
+    animate:{emoji:'📜',from:'banks',to:'nhnn'}
+  },
+  {
+    active:['treasury','banks','nhnn'],arrows:['a2','a3'],labels:['fl2','fl3'],channels:['ch1'],quote:false,compare:false,
+    badge:"BƯỚC III — KÊNH 1",
+    title:"📊 OMO — Nghiệp vụ thị trường mở",
+    desc:"NHNN mua lại TPCP từ ngân hàng thương mại. Tiền đồng được BƠM vào hệ thống. Tiền đó trước đó KHÔNG TỒN TẠI.",
+    animate:{emoji:'💰',from:'nhnn',to:'banks'}
+  },
+  {
+    active:['treasury','banks','nhnn'],arrows:['a3'],labels:['fl3'],channels:['ch1','ch2'],quote:false,compare:false,
+    badge:"BƯỚC III — KÊNH 2",
+    title:"🔄 Tái cấp vốn — Cho NHTM vay",
+    desc:"NHNN cho ngân hàng thương mại vay trực tiếp. Ví dụ thực tế: NHNN cho SCB vay HÀNG TRĂM NGHÌN TỶ ĐỒNG sau vụ Vạn Thịnh Phát. Tiền đó đến từ đâu? TỪ HƯ KHÔNG.",
+    animate:{emoji:'💸',from:'nhnn',to:'banks'}
+  },
+  {
+    active:['treasury','banks','nhnn'],arrows:['a3'],labels:['fl3'],channels:['ch1','ch2','ch3'],quote:false,compare:false,
+    badge:"BƯỚC III — KÊNH 3",
+    title:"💱 Mua ngoại tệ — In VND mua USD",
+    desc:"Doanh nghiệp xuất khẩu nhận USD → bán cho NHTM → NHTM bán cho NHNN → NHNN IN tiền đồng mới để mua USD. Mỗi khi VN xuất siêu, NHNN phải in thêm tiền đồng.",
+    moneyBurst:true
+  },
+  {
+    active:['treasury','banks','nhnn','you'],arrows:['a1','a2','a3','a4','a5'],labels:['fl4','fl5'],channels:[],quote:false,compare:false,
+    badge:"BƯỚC IV",
+    title:"💵 Tiền đồng xuất hiện TỪ HƯ KHÔNG",
+    desc:"3 kênh, 1 kết quả: tiền đồng mới chảy vào hệ thống. Bộ Tài Chính có tiền chi tiêu. NHNN có trái phiếu/ngoại tệ. NHTM có lợi nhuận. Còn BẠN? Bạn trả bằng thuế và lạm phát.",
+    animate:{emoji:'💀',from:'you',to:'treasury'},
+    moneyBurst:true
+  },
+  {
+    active:['treasury','banks','nhnn','you'],arrows:['a1','a2','a3','a4','a5'],labels:[],channels:[],quote:true,compare:true,
+    badge:"TỔNG KẾT",
+    title:"⚖️ Khác tên gọi. CÙNG BẢN CHẤT.",
+    desc:"Fed là tập đoàn tư nhân. NHNN là cơ quan nhà nước. Nhưng cả hai đều TẠO TIỀN TỪ HƯ KHÔNG. Và hậu quả lên TÚI TIỀN BẠN là GIỐNG NHAU. Không ngoại lệ.",
+    allGlow:true
+  }
+];
+
+let current=0;
+
+function applyStep(i){
+  const s=steps[i];
+  ['treasury','banks','nhnn','you'].forEach(id=>{
+    $(id).classList.toggle('active',s.active.includes(id));
+  });
+  ['a1','a2','a3','a4','a5'].forEach(id=>{
+    $(id).classList.toggle('active',s.arrows.includes(id));
+  });
+  ['fl1','fl2','fl3','fl4','fl5'].forEach(id=>{
+    $(id).classList.toggle('active',s.labels.includes(id));
+  });
+  ['ch1','ch2','ch3'].forEach(id=>{
+    $(id).classList.toggle('active',s.channels.includes(id));
+  });
+  $('quoteBox').classList.toggle('active',!!s.quote);
+  $('compareBadge').classList.toggle('active',!!s.compare);
+
+  $('stepBadge').textContent=s.badge;
+  $('stepTitle').textContent=s.title;
+  $('stepDesc').textContent=s.desc;
+
+  const pct=Math.round((i/(steps.length-1))*100);
+  $('progressFill').style.width=pct+'%';
+  $('progressText').textContent=pct+'%';
+
+  if(i>=steps.length-1){
+    $('nextBtn').textContent='🔄 Xem lại';
+    $('nextBtn').style.background='linear-gradient(135deg,#8b7355,#5a4d3a)';
+  }else{
+    $('nextBtn').textContent='Tiếp theo →';
+    $('nextBtn').style.background='linear-gradient(135deg,#d4a847,#b8903a)';
+  }
+
+  if(s.animate) animateTravel(s.animate);
+  if(s.moneyBurst) moneyBurst();
+
+  if(s.allGlow){
+    document.querySelectorAll('.entity .icon').forEach(el=>{
+      el.style.borderColor='#d4a847';
+      el.style.boxShadow='0 0 40px rgba(212,168,71,0.4), inset 0 0 20px rgba(0,0,0,0.3)';
+    });
+  }else{
+    document.querySelectorAll('.entity:not(.active) .icon').forEach(el=>{
+      el.style.borderColor='rgba(139,115,85,0.3)';
+      el.style.boxShadow='inset 0 0 20px rgba(0,0,0,0.5)';
+    });
+  }
+}
+
+function animateTravel(cfg){
+  const from=positions[cfg.from];
+  const to=positions[cfg.to];
+  const el=document.createElement('div');
+  el.className='travel-item';
+  el.textContent=cfg.emoji;
+  el.style.left=from.x+'%';
+  el.style.top=from.y+'%';
+  el.style.opacity='1';
+  el.style.transition='left 1.2s ease-in-out, top 1.2s ease-in-out';
+  scene.appendChild(el);
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      el.style.left=to.x+'%';
+      el.style.top=to.y+'%';
+    });
+  });
+  setTimeout(()=>{
+    el.style.opacity='0';
+    el.style.transition='opacity 0.3s';
+    setTimeout(()=>el.remove(),400);
+  },1400);
+}
+
+function moneyBurst(){
+  const emojis=['💵','💵','💴','🪙','💸','₫'];
+  const cx=48,cy=45;
+  for(let i=0;i<10;i++){
+    const el=document.createElement('div');
+    el.className='travel-item';
+    el.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left=cx+'%';
+    el.style.top=cy+'%';
+    el.style.opacity='1';
+    el.style.fontSize=(14+Math.random()*16)+'px';
+    const tx=(Math.random()-0.5)*280;
+    const ty=(Math.random()-0.5)*220;
+    el.style.setProperty('--tx',tx+'px');
+    el.style.setProperty('--ty',ty+'px');
+    el.style.animation=`floatAway ${1+Math.random()}s ease-out ${i*0.08}s forwards`;
+    scene.appendChild(el);
+    setTimeout(()=>el.remove(),2500);
+  }
+}
+
+function nextStep(){
+  if(current>=steps.length-1){current=0}else{current++}
+  applyStep(current);
+}
+function prevStep(){
+  if(current>0){current--;applyStep(current)}
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ')nextStep();
+  if(e.key==='ArrowLeft')prevStep();
+});
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{
+  const d=tx-e.changedTouches[0].clientX;
+  if(d>50)nextStep();
+  if(d<-50)prevStep();
+});
+
+applyStep(0);
+</script>
+</body>
+</html>

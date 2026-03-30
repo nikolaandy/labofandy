@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workshop: Lạm Phát & Tiền Tệ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a0f;
+    color: #fff;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .slide {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100vw;
+    padding: 60px 80px;
+    position: absolute;
+    top: 0; left: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .slide.active { display: flex; opacity: 1; }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    bottom: 30px;
+    right: 40px;
+    display: flex;
+    gap: 12px;
+    z-index: 100;
+  }
+  .nav button {
+    width: 50px; height: 50px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  .nav button:hover { background: rgba(255,255,255,0.15); border-color: #e94560; }
+
+  .slide-counter {
+    position: fixed;
+    bottom: 40px;
+    left: 40px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.3);
+    z-index: 100;
+  }
+
+  /* Typography */
+  .mega { font-size: 72px; font-weight: 900; line-height: 1.1; }
+  .big { font-size: 48px; font-weight: 700; line-height: 1.2; }
+  .medium { font-size: 32px; font-weight: 600; line-height: 1.4; }
+  .body { font-size: 24px; font-weight: 400; line-height: 1.6; color: #ccc; }
+  .small { font-size: 18px; color: #999; line-height: 1.5; }
+
+  .red { color: #e94560; }
+  .yellow { color: #f5c542; }
+  .green { color: #4ecdc4; }
+  .blue { color: #6ec6ff; }
+  .dim { color: #666; }
+
+  .highlight {
+    background: linear-gradient(135deg, #e94560, #ff6b81);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .center { text-align: center; }
+  .left { text-align: left; width: 100%; max-width: 1100px; }
+
+  .mt-20 { margin-top: 20px; }
+  .mt-40 { margin-top: 40px; }
+  .mt-60 { margin-top: 60px; }
+
+  .quote {
+    border-left: 4px solid #e94560;
+    padding: 20px 30px;
+    background: rgba(233,69,96,0.08);
+    border-radius: 0 12px 12px 0;
+    margin-top: 30px;
+    max-width: 900px;
+  }
+  .quote .body { color: #e8e8e8; font-style: italic; }
+
+  /* Cards grid */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 1100px;
+    margin-top: 40px;
+  }
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 28px;
+    transition: all 0.3s;
+  }
+  .card:hover { border-color: #e94560; background: rgba(233,69,96,0.05); transform: translateY(-4px); }
+  .card .emoji { font-size: 36px; margin-bottom: 12px; }
+  .card .card-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .card .card-body { font-size: 15px; color: #999; line-height: 1.5; }
+  .card .card-stat { font-size: 28px; font-weight: 900; color: #e94560; margin-top: 10px; }
+
+  /* Comparison */
+  .comparison {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 30px;
+    align-items: center;
+    max-width: 1000px;
+    margin-top: 40px;
+  }
+  .vs { font-size: 36px; font-weight: 900; color: #e94560; }
+  .comp-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+  }
+
+  /* Pool animation */
+  .pool-demo {
+    position: relative;
+    width: 400px;
+    height: 220px;
+    margin-top: 30px;
+  }
+  .pool-box {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 200px;
+    border: 4px solid #555;
+    border-top: none;
+    border-radius: 0 0 16px 16px;
+    overflow: hidden;
+  }
+  .pool-water {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 35%;
+    background: linear-gradient(180deg, rgba(0,150,255,0.5), rgba(0,80,200,0.7));
+    transition: height 2s ease;
+    border-radius: 0 0 12px 12px;
+  }
+  .pool-water.high { height: 80%; }
+  .pool-sponge {
+    position: absolute;
+    width: 50px;
+    height: 35px;
+    background: #f5c542;
+    border-radius: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(35% - 17px);
+    transition: all 2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: bold;
+    color: #333;
+    z-index: 5;
+  }
+  .pool-sponge.big {
+    width: 100px;
+    height: 55px;
+    bottom: calc(80% - 27px);
+    background: #ff6b6b;
+    font-size: 13px;
+  }
+
+  /* Timeline */
+  .timeline {
+    display: flex;
+    gap: 0;
+    max-width: 1100px;
+    margin-top: 40px;
+    width: 100%;
+  }
+  .tl-item {
+    flex: 1;
+    padding: 20px 16px;
+    border-top: 3px solid #333;
+    position: relative;
+    transition: all 0.3s;
+  }
+  .tl-item::before {
+    content: '';
+    width: 12px; height: 12px;
+    background: #e94560;
+    border-radius: 50%;
+    position: absolute;
+    top: -8px;
+    left: 20px;
+  }
+  .tl-item .tl-year { font-size: 14px; color: #e94560; font-weight: 700; }
+  .tl-item .tl-name { font-size: 16px; font-weight: 600; margin-top: 6px; }
+  .tl-item .tl-desc { font-size: 13px; color: #888; margin-top: 4px; line-height: 1.4; }
+  .tl-item .tl-loss { font-size: 22px; font-weight: 900; color: #e94560; margin-top: 8px; }
+
+  /* Money counter */
+  .money-counter {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 2px solid #e94560;
+    border-radius: 20px;
+    padding: 40px 60px;
+    text-align: center;
+    margin-top: 30px;
+  }
+  .counter-value {
+    font-size: 64px;
+    font-weight: 900;
+    color: #e94560;
+    font-variant-numeric: tabular-nums;
+  }
+  .counter-label {
+    font-size: 18px;
+    color: #999;
+    margin-top: 8px;
+  }
+
+  /* Animated bg elements */
+  .bg-symbol {
+    position: fixed;
+    font-size: 80px;
+    opacity: 0.03;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Keyboard hint */
+  .key-hint {
+    position: fixed;
+    top: 30px;
+    right: 40px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.15);
+    z-index: 100;
+  }
+
+  /* MOBILE RESPONSIVE */
+  @media (max-width: 768px) {
+    .slide { padding: 30px 20px; }
+    .mega { font-size: 36px; }
+    .big { font-size: 28px; }
+    .medium { font-size: 20px; }
+    .body { font-size: 16px; }
+    .small { font-size: 14px; }
+
+    .nav { bottom: 15px; right: 15px; }
+    .nav button { width: 40px; height: 40px; font-size: 16px; }
+    .slide-counter { bottom: 20px; left: 15px; font-size: 12px; }
+    .key-hint { display: none; }
+
+    .cards {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .card { padding: 18px; }
+    .card .emoji { font-size: 28px; }
+    .card .card-title { font-size: 16px; }
+    .card .card-body { font-size: 13px; }
+    .card .card-stat { font-size: 22px; }
+
+    .comparison {
+      grid-template-columns: 1fr;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .vs { font-size: 24px; }
+    .comp-box { padding: 20px; }
+    .comp-box .medium { font-size: 18px; }
+    .comp-box .body { font-size: 14px !important; }
+
+    .timeline {
+      flex-direction: column;
+      gap: 0;
+      margin-top: 20px;
+    }
+    .tl-item { padding: 12px 16px 12px 30px; border-top: none; border-left: 3px solid #333; }
+    .tl-item::before { top: 16px; left: -8px; }
+    .tl-item .tl-name { font-size: 14px; }
+    .tl-item .tl-desc { font-size: 12px; }
+    .tl-item .tl-loss { font-size: 18px; }
+
+    .quote { padding: 14px 18px; margin-top: 20px; }
+    .quote .body { font-size: 14px; }
+
+    /* Slide 3 pool */
+    .pool-demo { width: 200px; height: 140px; }
+    .pool-box { height: 120px; }
+    .pool-sponge { width: 40px; height: 28px; font-size: 8px; }
+    .pool-sponge.big { width: 70px; height: 40px; font-size: 10px; }
+    div[style*="display:flex;gap:60px"] {
+      flex-direction: column !important;
+      gap: 20px !important;
+      align-items: center !important;
+    }
+
+    /* Slide 7 counter */
+    .money-counter { padding: 24px 30px; }
+    .counter-value { font-size: 40px; }
+
+    /* Slide 9 pattern flow */
+    div[style*="display:flex;gap:20px;align-items:center;margin-top:50px"] {
+      flex-direction: column !important;
+      gap: 10px !important;
+    }
+    div[style*="font-size:36px;color:#e94560"] {
+      transform: rotate(90deg);
+    }
+
+    .mt-40 { margin-top: 20px; }
+    .mt-60 { margin-top: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="key-hint">← → hoặc click để chuyển slide</div>
+<div class="slide-counter"><span id="current">1</span> / <span id="total">10</span></div>
+<div class="nav">
+  <button onclick="prev()">←</button>
+  <button onclick="next()">→</button>
+</div>
+
+<!-- SLIDE 1: Title -->
+<div class="slide active center" data-bg="#0a0a0f">
+  <div class="mega highlight">TẠI SAO TIỀN<br>MẤT GIÁ?</div>
+  <div class="body mt-20">Câu chuyện lạm phát, in tiền, và thuế vô hình</div>
+  <div class="small mt-40 dim">Workshop Bitcoin & Tiền Tệ</div>
+</div>
+
+<!-- SLIDE 2: Question -->
+<div class="slide center">
+  <div class="big">Bạn có bao giờ tự hỏi...</div>
+  <div class="mt-40 medium" style="color:#f5c542;">🏠 Cùng căn nhà, cùng vị trí,<br>có khi còn <span class="red">CŨ HƠN</span></div>
+  <div class="mt-20 medium">Nhưng giá tăng gấp <span class="red">10-20 lần</span> sau 20 năm?</div>
+  <div class="quote mt-40">
+    <div class="body">"Không phải nhà TĂNG GIÁ — mà tiền GIẢM GIÁ."</div>
+  </div>
+</div>
+
+<!-- SLIDE 3: Pool analogy -->
+<div class="slide center">
+  <div class="big">Hình dung: <span class="blue">Bể Bơi</span> 🏊</div>
+  <div style="display:flex;gap:60px;align-items:center;margin-top:40px;">
+    <div class="pool-demo">
+      <div class="pool-box">
+        <div class="pool-water" id="poolWater"></div>
+        <div class="pool-sponge" id="poolSponge">GIÁ CẢ</div>
+      </div>
+    </div>
+    <div style="text-align:left;">
+      <div class="body">💧 Nước = <span class="blue">Tiền lưu thông</span></div>
+      <div class="body mt-20">🧽 Bọt biển = <span class="yellow">Giá cả</span></div>
+      <div class="body mt-20">🖨️ Đổ thêm nước = <span class="red">In thêm tiền</span></div>
+      <div class="body mt-40">→ Bọt biển <span class="red">PHỒNG LÊN</span></div>
+      <div class="small mt-20" style="cursor:pointer;color:#e94560;" onclick="togglePool()">[ Click để xem demo ↻ ]</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: Definition -->
+<div class="slide center">
+  <div class="big">Lạm phát là gì?</div>
+  <div class="comparison">
+    <div class="comp-box">
+      <div style="font-size:48px;">❌</div>
+      <div class="medium mt-20" style="color:#888;text-decoration:line-through;">Giá cả tăng</div>
+      <div class="small mt-20">Đó chỉ là TRIỆU CHỨNG</div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="comp-box" style="border-color:#4ecdc4;">
+      <div style="font-size:48px;">✅</div>
+      <div class="medium mt-20 green">Mở rộng nguồn<br>cung tiền tệ</div>
+      <div class="small mt-20">Đây mới là NGUYÊN NHÂN</div>
+    </div>
+  </div>
+  <div class="quote mt-40">
+    <div class="body">"Inflation is always and everywhere a monetary phenomenon."<br>— Milton Friedman</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: History -->
+<div class="slide left">
+  <div class="big center">📜 Lịch sử lặp lại</div>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-year">🇺🇸 1775</div>
+      <div class="tl-name">Continental Dollar</div>
+      <div class="tl-desc">In tài trợ Chiến tranh Cách mạng</div>
+      <div class="tl-loss">-99%</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">🇫🇷 1790</div>
+      <div class="tl-name">Assignat Pháp</div>
+      <div class="tl-desc">In tài trợ Cách mạng → Napoleon trỗi dậy</div>
+      <div class="tl-loss">-99%</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">🇩🇪 1923</div>
+      <div class="tl-name">Mark Weimar</div>
+      <div class="tl-desc">Giá tăng gấp đôi MỖI NGÀY</div>
+      <div class="tl-loss">-100%</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">🇿🇼 2008</div>
+      <div class="tl-name">Dollar Zimbabwe</div>
+      <div class="tl-desc">Tờ 100 nghìn tỷ. Bỏ luôn tiền quốc gia</div>
+      <div class="tl-loss">-100%</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-year">🇻🇪 2018</div>
+      <div class="tl-name">Bolivar Venezuela</div>
+      <div class="tl-desc">Lạm phát 1,000,000%/năm</div>
+      <div class="tl-loss">-99.9%</div>
+    </div>
+  </div>
+  <div class="quote mt-40">
+    <div class="body">"Cùng một kịch bản: in tiền → lạm phát → mất niềm tin → sụp đổ. Mỗi lần. Không ngoại lệ."</div>
+  </div>
+</div>
+
+<!-- SLIDE 6: Vietnam -->
+<div class="slide center">
+  <div class="big">🇻🇳 Còn Việt Nam?</div>
+  <div class="cards mt-40">
+    <div class="card">
+      <div class="emoji">🏠</div>
+      <div class="card-title">Nhà Hà Nội</div>
+      <div class="card-body">Năm 2005: ~500 triệu</div>
+      <div class="card-stat">2025: 5-10 tỷ</div>
+      <div class="card-body">Tăng 10-20x. Nhà thì cũ hơn.</div>
+    </div>
+    <div class="card">
+      <div class="emoji">💰</div>
+      <div class="card-title">Lương trung bình</div>
+      <div class="card-body">Năm 2005: ~1-2 triệu/tháng</div>
+      <div class="card-stat">2025: 7-10 triệu</div>
+      <div class="card-body">Chỉ tăng 5-7x. Chạy không kịp nhà.</div>
+    </div>
+    <div class="card">
+      <div class="emoji">📈</div>
+      <div class="card-title">Cung tiền M2</div>
+      <div class="card-body">Tăng trung bình</div>
+      <div class="card-stat">13-15%/năm</div>
+      <div class="card-body">Lãi gửi TK chỉ 5-6%. Âm ròng ~9%.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: Invisible Tax -->
+<div class="slide center">
+  <div class="big">💸 Thuế Vô Hình</div>
+  <div class="medium mt-20" style="color:#999;">Giữ 1 triệu USD bằng VND</div>
+  <div class="money-counter mt-40">
+    <div class="counter-label">Mỗi ngày mất sức mua</div>
+    <div class="counter-value" id="dailyLoss">$0</div>
+    <div class="counter-label mt-20">≈ <span id="dailyLossVND" style="color:#e94560;font-weight:700;">0 VND</span></div>
+  </div>
+  <div class="cards mt-40" style="max-width:700px;">
+    <div class="card" style="text-align:center;">
+      <div class="card-title">Mỗi tháng</div>
+      <div class="card-stat">~$7,000</div>
+      <div class="card-body">≈ 178 triệu VND</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div class="card-title">Mỗi năm</div>
+      <div class="card-stat">~$85,000</div>
+      <div class="card-body">≈ 2.1 tỷ VND</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: Who wins who loses -->
+<div class="slide center">
+  <div class="big">Ai thắng? Ai thua?</div>
+  <div class="comparison mt-40">
+    <div class="comp-box" style="border-color:#e94560;">
+      <div style="font-size:42px;">😢</div>
+      <div class="medium mt-20 red">NGƯỜI THUA</div>
+      <div class="body mt-20" style="font-size:18px;">
+        👷 Người lao động hưởng lương<br>
+        👵 Người tiết kiệm gửi ngân hàng<br>
+        🧑‍🎓 Người trẻ chưa có tài sản
+      </div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="comp-box" style="border-color:#4ecdc4;">
+      <div style="font-size:42px;">😎</div>
+      <div class="medium mt-20 green">NGƯỜI THẮNG</div>
+      <div class="body mt-20" style="font-size:18px;">
+        🏦 Người vay nợ (trả bằng tiền rẻ hơn)<br>
+        🏠 Người sở hữu tài sản<br>
+        🏛️ Chính phủ (in tiền = vay không hỏi)
+      </div>
+    </div>
+  </div>
+  <div class="quote mt-40">
+    <div class="body">"Tiết kiệm tiền mặt = từ từ nghèo đi. Đó không phải lỗi của bạn — đó là thiết kế của hệ thống."</div>
+  </div>
+</div>
+
+<!-- SLIDE 9: The Pattern -->
+<div class="slide center">
+  <div class="big">🔄 Kịch bản luôn giống nhau</div>
+  <div style="display:flex;gap:20px;align-items:center;margin-top:50px;flex-wrap:wrap;justify-content:center;">
+    <div class="card" style="text-align:center;min-width:150px;">
+      <div style="font-size:36px;">🖨️</div>
+      <div class="card-title mt-20">In tiền</div>
+      <div class="card-body">Tài trợ chiến tranh<br>hoặc chính sách</div>
+    </div>
+    <div style="font-size:36px;color:#e94560;">→</div>
+    <div class="card" style="text-align:center;min-width:150px;">
+      <div style="font-size:36px;">📈</div>
+      <div class="card-title mt-20">Lạm phát</div>
+      <div class="card-body">Giá tăng,<br>tiền mất giá</div>
+    </div>
+    <div style="font-size:36px;color:#e94560;">→</div>
+    <div class="card" style="text-align:center;min-width:150px;">
+      <div style="font-size:36px;">😰</div>
+      <div class="card-title mt-20">Mất niềm tin</div>
+      <div class="card-body">Dân tìm cách<br>thoát khỏi tiền</div>
+    </div>
+    <div style="font-size:36px;color:#e94560;">→</div>
+    <div class="card" style="text-align:center;min-width:150px;">
+      <div style="font-size:36px;">💀</div>
+      <div class="card-title mt-20">Sụp đổ</div>
+      <div class="card-body">Tiền tệ chết.<br>Reset lại từ đầu.</div>
+    </div>
+  </div>
+  <div class="medium mt-60 red center">Vậy giải pháp là gì?</div>
+</div>
+
+<!-- SLIDE 10: Question -->
+<div class="slide center">
+  <div style="font-size:100px;margin-bottom:30px;">🤔</div>
+  <div class="mega highlight">Có loại tiền nào<br>KHÔNG AI<br>in thêm được?</div>
+  <div class="body mt-40">Đó là câu hỏi cho phần tiếp theo...</div>
+  <div class="small mt-60 dim">Workshop Bitcoin & Tiền Tệ — Phần 1/3</div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let currentSlide = 0;
+  const totalEl = document.getElementById('total');
+  const currentEl = document.getElementById('current');
+  totalEl.textContent = slides.length;
+
+  function showSlide(n) {
+    slides[currentSlide].classList.remove('active');
+    currentSlide = (n + slides.length) % slides.length;
+    slides[currentSlide].classList.add('active');
+    currentEl.textContent = currentSlide + 1;
+
+    // Trigger animations per slide
+    if (currentSlide === 6) animateCounter();
+  }
+
+  function next() { showSlide(currentSlide + 1); }
+  function prev() { showSlide(currentSlide - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') next();
+    if (e.key === 'ArrowLeft') prev();
+  });
+
+  // Touch support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) { diff > 0 ? next() : prev(); }
+  });
+
+  // Pool toggle
+  let poolHigh = false;
+  function togglePool() {
+    poolHigh = !poolHigh;
+    document.getElementById('poolWater').classList.toggle('high', poolHigh);
+    document.getElementById('poolSponge').classList.toggle('big', poolHigh);
+  }
+
+  // Counter animation
+  function animateCounter() {
+    const el = document.getElementById('dailyLoss');
+    const elVND = document.getElementById('dailyLossVND');
+    let current = 0;
+    const target = 233;
+    const duration = 2000;
+    const start = performance.now();
+    function tick(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      current = Math.round(target * eased);
+      el.textContent = '$' + current.toLocaleString();
+      elVND.textContent = (current * 25500).toLocaleString('vi-VN') + ' VND';
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+</script>
+</body>
+</html>

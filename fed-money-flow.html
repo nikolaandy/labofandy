@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Tiền Được Tạo Ra Như Thế Nào?</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;user-select:none}
+  body{font-family:'Inter',sans-serif;background:#0a0a0f;color:#fff;overflow-x:hidden;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+
+  .container{width:100%;max-width:900px;padding:16px;display:flex;flex-direction:column;align-items:center}
+
+  h1{font-size:clamp(18px,4.5vw,30px);color:#e94560;margin-bottom:4px;text-align:center}
+  .subtitle{font-size:clamp(11px,2.5vw,15px);color:#555;margin-bottom:16px;text-align:center}
+
+  /* SCENE */
+  .scene{
+    position:relative;
+    width:100%;
+    height:55vh;
+    min-height:320px;
+    max-height:500px;
+    border:1px solid #1a1a2e;
+    border-radius:20px;
+    background:#0d0d15;
+    overflow:hidden;
+  }
+
+  /* ENTITIES */
+  .entity{
+    position:absolute;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    transition:all 1s ease;
+    opacity:0.3;
+    transform:scale(0.9);
+  }
+  .entity.active{opacity:1;transform:scale(1)}
+  .entity .icon{
+    width:clamp(56px,14vw,90px);
+    height:clamp(56px,14vw,90px);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(28px,7vw,44px);
+    border:3px solid rgba(255,255,255,0.1);
+    transition:all 0.8s;
+    position:relative;
+  }
+  .entity.active .icon{border-color:rgba(233,69,96,0.6);box-shadow:0 0 30px rgba(233,69,96,0.2)}
+  .entity .name{
+    margin-top:6px;
+    font-size:clamp(10px,2.5vw,14px);
+    font-weight:700;
+    text-align:center;
+    color:#999;
+    transition:color 0.5s;
+  }
+  .entity.active .name{color:#fff}
+
+  /* Positions */
+  .e-treasury{top:8%;left:5%}
+  .e-treasury .icon{background:linear-gradient(135deg,#1a3a5c,#0d2137)}
+  .e-banks{top:8%;left:50%;transform:translateX(-50%) scale(0.9)}
+  .e-banks.active{transform:translateX(-50%) scale(1)}
+  .e-banks .icon{background:linear-gradient(135deg,#2a1a3e,#1a0d2e)}
+  .e-fed{top:8%;right:5%}
+  .e-fed .icon{background:linear-gradient(135deg,#3e1a1a,#2e0d0d)}
+  .e-you{bottom:8%;left:50%;transform:translateX(-50%) scale(0.9)}
+  .e-you.active{transform:translateX(-50%) scale(1)}
+  .e-you .icon{background:linear-gradient(135deg,#1a3e1a,#0d2e0d)}
+
+  /* ARROWS / FLOW LINES */
+  .flow-line{
+    position:absolute;
+    opacity:0;
+    transition:opacity 0.8s;
+    z-index:5;
+  }
+  .flow-line.active{opacity:1}
+
+  /* Animated item traveling along path */
+  .travel-item{
+    position:absolute;
+    font-size:clamp(18px,4vw,28px);
+    opacity:0;
+    z-index:10;
+    pointer-events:none;
+    transition:none;
+  }
+
+  /* Step label boxes on arrows */
+  .flow-label{
+    position:absolute;
+    background:rgba(233,69,96,0.15);
+    border:1px solid rgba(233,69,96,0.3);
+    border-radius:10px;
+    padding:6px 12px;
+    font-size:clamp(9px,2.2vw,13px);
+    color:#e94560;
+    font-weight:600;
+    text-align:center;
+    opacity:0;
+    transition:opacity 0.8s;
+    z-index:8;
+    max-width:160px;
+    line-height:1.3;
+  }
+  .flow-label.active{opacity:1}
+
+  /* SVG arrows */
+  svg.arrows{
+    position:absolute;
+    top:0;left:0;
+    width:100%;height:100%;
+    pointer-events:none;
+    z-index:4;
+  }
+  svg.arrows path{
+    fill:none;
+    stroke:#333;
+    stroke-width:2;
+    stroke-dasharray:8 4;
+    opacity:0;
+    transition:opacity 0.8s, stroke 0.5s;
+  }
+  svg.arrows path.active{opacity:1;stroke:#e94560}
+
+  /* Quote box */
+  .quote-box{
+    position:absolute;
+    bottom:2%;
+    left:50%;
+    transform:translateX(-50%);
+    background:rgba(233,69,96,0.08);
+    border:1px solid rgba(233,69,96,0.2);
+    border-radius:12px;
+    padding:10px 16px;
+    font-size:clamp(10px,2.3vw,14px);
+    color:#ccc;
+    text-align:center;
+    max-width:90%;
+    opacity:0;
+    transition:opacity 0.8s;
+    z-index:20;
+    line-height:1.4;
+  }
+  .quote-box.active{opacity:1}
+  .quote-box em{color:#e94560;font-style:normal;font-weight:700}
+
+  /* Explosion / money creation effect */
+  @keyframes popIn{
+    0%{transform:scale(0) rotate(-180deg);opacity:0}
+    60%{transform:scale(1.3) rotate(10deg);opacity:1}
+    100%{transform:scale(1) rotate(0deg);opacity:1}
+  }
+  @keyframes floatAway{
+    0%{opacity:1;transform:translate(0,0) scale(1)}
+    100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0.3)}
+  }
+  .pop{animation:popIn 0.6s ease forwards}
+
+  /* INFO PANEL */
+  .info{
+    width:100%;
+    max-width:900px;
+    margin-top:12px;
+    min-height:90px;
+    padding:0 4px;
+  }
+  .step-badge{
+    display:inline-block;
+    background:#e94560;
+    color:#fff;
+    font-size:clamp(10px,2.5vw,13px);
+    font-weight:700;
+    padding:3px 12px;
+    border-radius:20px;
+    margin-bottom:6px;
+  }
+  .step-title{
+    font-size:clamp(16px,3.5vw,24px);
+    font-weight:900;
+    margin-bottom:4px;
+    line-height:1.2;
+  }
+  .step-desc{
+    font-size:clamp(12px,2.8vw,16px);
+    color:#aaa;
+    line-height:1.5;
+  }
+
+  /* PROGRESS */
+  .progress-wrap{
+    width:100%;max-width:900px;
+    margin-top:10px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .progress-bar{flex:1;height:4px;background:#1a1a2e;border-radius:2px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#4ecdc4,#e94560);transition:width 0.8s;width:0%}
+  .progress-text{font-size:11px;color:#444;min-width:35px;text-align:right}
+
+  /* CONTROLS */
+  .controls{margin-top:12px;display:flex;gap:10px}
+  .btn{
+    padding:10px 28px;border:none;border-radius:25px;
+    font-size:clamp(13px,3vw,16px);font-weight:700;
+    cursor:pointer;transition:all 0.3s;font-family:'Inter',sans-serif;
+  }
+  .btn-next{background:#e94560;color:#fff}
+  .btn-next:hover{background:#ff6b81;transform:scale(1.05)}
+  .btn-next:active{transform:scale(0.97)}
+  .btn-back{background:transparent;color:#555;border:2px solid #222}
+  .btn-back:hover{color:#999;border-color:#444}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🏦 TIỀN ĐƯỢC TẠO RA NHƯ THẾ NÀO?</h1>
+  <div class="subtitle">Hệ thống Cục Dự trữ Liên bang Hoa Kỳ (FED)</div>
+
+  <div class="scene" id="scene">
+    <!-- SVG Arrows -->
+    <svg class="arrows" viewBox="0 0 1000 600" preserveAspectRatio="none">
+      <!-- Treasury → Banks -->
+      <path id="arrow1" d="M200,120 Q400,80 500,120"/>
+      <!-- Banks → Fed -->
+      <path id="arrow2" d="M560,120 Q700,80 820,120"/>
+      <!-- Fed → Banks (money back) -->
+      <path id="arrow3" d="M820,160 Q700,200 560,160"/>
+      <!-- Treasury → You (tax) -->
+      <path id="arrow4" d="M150,200 Q150,400 450,480"/>
+      <!-- Money spreading -->
+      <path id="arrow5" d="M500,160 Q500,300 500,440"/>
+    </svg>
+
+    <!-- ENTITIES -->
+    <div class="entity e-treasury" id="treasury">
+      <div class="icon">🏛️</div>
+      <div class="name">Bộ Tài Chính<br>(Treasury)</div>
+    </div>
+
+    <div class="entity e-banks" id="banks">
+      <div class="icon">🏦</div>
+      <div class="name">Ngân Hàng Lớn<br>(Goldman, JP Morgan)</div>
+    </div>
+
+    <div class="entity e-fed" id="fed">
+      <div class="icon">🖨️</div>
+      <div class="name">Cục Dự Trữ LB<br>(Federal Reserve)</div>
+    </div>
+
+    <div class="entity e-you" id="you">
+      <div class="icon">👤</div>
+      <div class="name">BẠN<br>(Người đóng thuế)</div>
+    </div>
+
+    <!-- FLOW LABELS -->
+    <div class="flow-label" id="fl1" style="top:3%;left:28%">📄 Trái phiếu<br>(Giấy nợ)</div>
+    <div class="flow-label" id="fl2" style="top:3%;right:12%">📄 Bán trái phiếu<br>cho Fed</div>
+    <div class="flow-label" id="fl3" style="top:32%;right:12%">✍️ Séc từ tài khoản<br>SỐ DƯ = 0</div>
+    <div class="flow-label" id="fl4" style="top:42%;left:50%;transform:translateX(-50%)">💵 TIỀN XUẤT HIỆN<br>TỪ HƯ KHÔNG</div>
+    <div class="flow-label" id="fl5" style="bottom:18%;left:8%">💀 Bạn trả nợ<br>bằng THUẾ</div>
+
+    <!-- QUOTE BOX -->
+    <div class="quote-box" id="quoteBox">
+      <em>"Khi Fed viết séc, không có tiền gửi nào đằng sau.<br>Khi Fed viết séc, nó đang TẠO RA tiền."</em><br>
+      — Cục Dự trữ Liên bang Boston
+    </div>
+  </div>
+
+  <div class="info">
+    <div class="step-badge" id="stepBadge">Bước 0 / 6</div>
+    <div class="step-title" id="stepTitle">Hệ thống tạo tiền của Mỹ</div>
+    <div class="step-desc" id="stepDesc">Bấm "Tiếp theo" để xem từng bước tiền được tạo ra từ hư không như thế nào.</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0%</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-next" id="nextBtn" onclick="nextStep()">Tiếp theo →</button>
+    <button class="btn btn-back" onclick="prevStep()">← Quay lại</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const scene = $('scene');
+
+const steps = [
+  // Step 0: Intro
+  {
+    active: [],
+    arrows: [],
+    labels: [],
+    quote: false,
+    badge: "Bắt đầu",
+    title: "🇺🇸 Hệ thống tạo tiền của Mỹ",
+    desc: "4 nhân vật chính: Bộ Tài Chính (cần tiền), Ngân hàng lớn (trung gian), Fed (in tiền), và BẠN (trả nợ). Cùng xem họ phối hợp thế nào."
+  },
+  // Step 1: Treasury issues bonds
+  {
+    active: ['treasury'],
+    arrows: ['arrow1'],
+    labels: ['fl1'],
+    quote: false,
+    badge: "Bước 1 / 6",
+    title: "📄 Bộ Tài Chính phát hành TRÁI PHIẾU",
+    desc: "Chính phủ muốn chi 1,000 tỷ USD cho chiến tranh, hạ tầng, phúc lợi. Không có tiền → phát hành GIẤY NỢ. \"Cho tôi vay, 10 năm sau trả cộng lãi.\" Ai trả? THUẾ CỦA BẠN trong tương lai.",
+    animate: {emoji:'📄', from:'treasury', to:'banks'}
+  },
+  // Step 2: Banks buy bonds
+  {
+    active: ['treasury','banks'],
+    arrows: ['arrow1'],
+    labels: ['fl1','fl2'],
+    quote: false,
+    badge: "Bước 2 / 6",
+    title: "🏦 Ngân hàng lớn MUA trái phiếu",
+    desc: "Goldman Sachs, JP Morgan mua trái phiếu. Họ ở giữa KIẾM LỜI. Luôn luôn ở giữa. Sau đó bán lại cho Fed kiếm thêm chênh lệch.",
+    animate: {emoji:'📄', from:'banks', to:'fed'}
+  },
+  // Step 3: Fed writes check from ZERO
+  {
+    active: ['treasury','banks','fed'],
+    arrows: ['arrow1','arrow2','arrow3'],
+    labels: ['fl2','fl3'],
+    quote: false,
+    badge: "Bước 3 / 6",
+    title: "✍️ Fed viết SÉC từ tài khoản SỐ DƯ = 0",
+    desc: "Đây là bước ĐIÊN RỒ. Fed mua trái phiếu từ ngân hàng. Lấy tiền đâu? Fed MỞ SỔ SÉC và VIẾT. Từ tài khoản KHÔNG CÓ MỘT XU. Nếu BẠN làm vậy → ĐI TÙ. Fed làm mỗi ngày.",
+    animate: {emoji:'✍️', from:'fed', to:'banks'}
+  },
+  // Step 4: Money appears from thin air
+  {
+    active: ['treasury','banks','fed'],
+    arrows: ['arrow1','arrow2','arrow3','arrow5'],
+    labels: ['fl3','fl4'],
+    quote: true,
+    badge: "Bước 4 / 6",
+    title: "💵 TIỀN XUẤT HIỆN TỪ HƯ KHÔNG",
+    desc: "Séc được trao cho ngân hàng → TIỀN TỆ ĐƯỢC TẠO RA. Bộ Tài chính có tiền chi tiêu. Fed có trái phiếu. Ngân hàng có lợi nhuận. Tiền sinh ra từ... không gì cả.",
+    moneyExplosion: true
+  },
+  // Step 5: You pay with taxes
+  {
+    active: ['treasury','banks','fed','you'],
+    arrows: ['arrow1','arrow2','arrow3','arrow4','arrow5'],
+    labels: ['fl4','fl5'],
+    quote: true,
+    badge: "Bước 5 / 6",
+    title: "💀 Còn BẠN? Bạn trả bằng THUẾ",
+    desc: "Trái phiếu = giấy nợ = phải trả. Ai trả? BẠN — qua thuế. Chính phủ đang ĐÁNH CẮP thịnh vượng của tương lai để CHI TIÊU hôm nay. Và bạn không bỏ phiếu cho điều này.",
+    animate: {emoji:'💀', from:'you', to:'treasury'}
+  },
+  // Step 6: Summary
+  {
+    active: ['treasury','banks','fed','you'],
+    arrows: ['arrow1','arrow2','arrow3','arrow4','arrow5'],
+    labels: ['fl1','fl2','fl3','fl4','fl5'],
+    quote: true,
+    badge: "Tổng kết",
+    title: "🔄 Toàn bộ hệ thống trong 1 câu",
+    desc: "Bộ Tài Chính đưa giấy nợ. Fed đưa giấy nợ. Chúng trao đổi giấy nợ với nhau. Ngân hàng kiếm lời ở giữa. Tiền xuất hiện từ hư không. Bạn trả bằng thuế và lạm phát. ĐÓ LÀ CẢ HỆ THỐNG.",
+    allGlow: true
+  }
+];
+
+let current = 0;
+
+// Entity positions for animation (approximate % of scene)
+const positions = {
+  treasury: {x: 12, y: 15},
+  banks: {x: 48, y: 15},
+  fed: {x: 82, y: 15},
+  you: {x: 48, y: 80}
+};
+
+function applyStep(i) {
+  const s = steps[i];
+
+  // Entities
+  ['treasury','banks','fed','you'].forEach(id => {
+    $(id).classList.toggle('active', s.active.includes(id));
+  });
+
+  // Arrows
+  ['arrow1','arrow2','arrow3','arrow4','arrow5'].forEach(id => {
+    $(id).classList.toggle('active', s.arrows.includes(id));
+  });
+
+  // Labels
+  ['fl1','fl2','fl3','fl4','fl5'].forEach(id => {
+    $(id).classList.toggle('active', s.labels.includes(id));
+  });
+
+  // Quote
+  $('quoteBox').classList.toggle('active', !!s.quote);
+
+  // Info
+  $('stepBadge').textContent = s.badge;
+  $('stepTitle').textContent = s.title;
+  $('stepDesc').textContent = s.desc;
+
+  // Progress
+  const pct = Math.round((i / (steps.length-1)) * 100);
+  $('progressFill').style.width = pct + '%';
+  $('progressText').textContent = pct + '%';
+
+  // Button
+  if (i >= steps.length-1) {
+    $('nextBtn').textContent = '🔄 Xem lại từ đầu';
+    $('nextBtn').style.background = '#f5c542';
+    $('nextBtn').style.color = '#000';
+  } else {
+    $('nextBtn').textContent = 'Tiếp theo →';
+    $('nextBtn').style.background = '#e94560';
+    $('nextBtn').style.color = '#fff';
+  }
+
+  // Animate traveling item
+  if (s.animate) animateTravel(s.animate);
+
+  // Money explosion
+  if (s.moneyExplosion) moneyBurst();
+
+  // All glow
+  if (s.allGlow) {
+    document.querySelectorAll('.entity .icon').forEach(el => {
+      el.style.borderColor = 'rgba(233,69,96,0.8)';
+      el.style.boxShadow = '0 0 40px rgba(233,69,96,0.4)';
+    });
+  } else {
+    document.querySelectorAll('.entity:not(.active) .icon').forEach(el => {
+      el.style.borderColor = 'rgba(255,255,255,0.1)';
+      el.style.boxShadow = 'none';
+    });
+  }
+}
+
+function animateTravel(cfg) {
+  const from = positions[cfg.from];
+  const to = positions[cfg.to];
+  const el = document.createElement('div');
+  el.className = 'travel-item';
+  el.textContent = cfg.emoji;
+  el.style.left = from.x + '%';
+  el.style.top = from.y + '%';
+  el.style.opacity = '1';
+  el.style.transition = 'left 1.2s ease-in-out, top 1.2s ease-in-out';
+  scene.appendChild(el);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      el.style.left = to.x + '%';
+      el.style.top = to.y + '%';
+    });
+  });
+
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.3s';
+    setTimeout(() => el.remove(), 400);
+  }, 1400);
+}
+
+function moneyBurst() {
+  const emojis = ['💵','💵','💵','💴','💶','🪙','💸'];
+  const cx = 48, cy = 40;
+  for (let i = 0; i < 12; i++) {
+    const el = document.createElement('div');
+    el.className = 'travel-item';
+    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left = cx + '%';
+    el.style.top = cy + '%';
+    el.style.opacity = '1';
+    el.style.fontSize = (14 + Math.random()*18) + 'px';
+    const tx = (Math.random()-0.5) * 300;
+    const ty = (Math.random()-0.5) * 250;
+    el.style.setProperty('--tx', tx + 'px');
+    el.style.setProperty('--ty', ty + 'px');
+    el.style.animation = `floatAway ${1+Math.random()*1}s ease-out ${i*0.08}s forwards`;
+    scene.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+  }
+}
+
+function nextStep() {
+  if (current >= steps.length - 1) {
+    current = 0;
+  } else {
+    current++;
+  }
+  applyStep(current);
+}
+
+function prevStep() {
+  if (current > 0) {
+    current--;
+    applyStep(current);
+  }
+}
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') nextStep();
+  if (e.key === 'ArrowLeft') prevStep();
+});
+
+// Swipe
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const d = tx - e.changedTouches[0].clientX;
+  if (d > 50) nextStep();
+  if (d < -50) prevStep();
+});
+
+applyStep(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>7 Giai Đoạn Của Đế Chế</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;user-select:none}
+  body{
+    font-family:'Inter',sans-serif;
+    background:#0c0a08;color:#e8dcc8;
+    overflow-x:hidden;min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .container{width:100%;max-width:950px;padding:16px;display:flex;flex-direction:column;align-items:center}
+
+  h1{font-size:clamp(18px,4.5vw,30px);color:#d4a847;text-align:center;margin-bottom:4px;letter-spacing:1px;font-weight:900}
+  .subtitle{font-size:clamp(11px,2.5vw,14px);color:#8b7355;margin-bottom:14px;text-align:center;letter-spacing:1px}
+
+  /* TIMELINE */
+  .timeline-wrap{
+    width:100%;position:relative;
+    display:flex;flex-direction:column;gap:0;
+  }
+
+  /* Stage card */
+  .stage{
+    display:flex;align-items:stretch;gap:0;
+    opacity:0;transform:translateY(10px);
+    transition:all 0.8s ease;
+    min-height:80px;
+  }
+  .stage.visible{opacity:1;transform:translateY(0)}
+  .stage.current{z-index:5}
+
+  /* Timeline line */
+  .tl-line{
+    width:clamp(40px,10vw,60px);
+    display:flex;flex-direction:column;align-items:center;
+    position:relative;flex-shrink:0;
+  }
+  .tl-dot{
+    width:clamp(28px,7vw,40px);
+    height:clamp(28px,7vw,40px);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(14px,3.5vw,20px);
+    border:2px solid #3a3025;
+    background:#1a150e;
+    transition:all 0.5s;
+    z-index:2;
+    flex-shrink:0;
+  }
+  .stage.visible .tl-dot{border-color:#8b7355}
+  .stage.current .tl-dot{
+    border-color:#d4a847;
+    box-shadow:0 0 20px rgba(212,168,71,0.4);
+    background:#2a2015;
+  }
+  .stage.passed .tl-dot{border-color:#4a7a35;background:#1a2510}
+  .stage.future .tl-dot{border-color:#e94560;box-shadow:0 0 15px rgba(233,69,96,0.3)}
+
+  .tl-connector{
+    width:2px;flex:1;
+    background:#2a2015;
+    transition:background 0.5s;
+  }
+  .stage.visible .tl-connector{background:#3a3025}
+  .stage.passed .tl-connector{background:#4a7a35}
+
+  /* Stage content */
+  .stage-content{
+    flex:1;
+    padding:8px 12px;
+    border-radius:10px;
+    margin:4px 0;
+    transition:all 0.5s;
+    border:1px solid transparent;
+  }
+  .stage.current .stage-content{
+    background:rgba(212,168,71,0.06);
+    border-color:rgba(212,168,71,0.2);
+  }
+
+  .stage-header{
+    display:flex;align-items:center;gap:8px;
+    margin-bottom:4px;flex-wrap:wrap;
+  }
+  .stage-num{
+    font-size:clamp(10px,2.2vw,13px);
+    font-weight:700;color:#d4a847;
+    min-width:20px;
+  }
+  .stage-title{
+    font-size:clamp(13px,3vw,17px);
+    font-weight:700;color:#e8dcc8;
+  }
+  .stage-status{
+    font-size:clamp(9px,2vw,11px);
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:10px;
+    letter-spacing:0.5px;
+  }
+  .status-passed{background:rgba(74,122,53,0.2);color:#7bc55a;border:1px solid rgba(74,122,53,0.3)}
+  .status-current{background:rgba(212,168,71,0.2);color:#d4a847;border:1px solid rgba(212,168,71,0.3);animation:pulse 2s infinite}
+  .status-future{background:rgba(233,69,96,0.15);color:#e94560;border:1px solid rgba(233,69,96,0.2)}
+
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+
+  .stage-details{
+    display:none;
+    margin-top:6px;
+    padding:8px 12px;
+    background:rgba(0,0,0,0.2);
+    border-radius:8px;
+    font-size:clamp(11px,2.5vw,14px);
+    line-height:1.5;
+    color:#a0947e;
+  }
+  .stage.current .stage-details{display:block}
+
+  .country-row{
+    display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;
+  }
+  .country-tag{
+    display:flex;align-items:center;gap:4px;
+    font-size:clamp(10px,2.2vw,12px);
+    padding:3px 8px;border-radius:6px;
+  }
+  .tag-us{background:rgba(110,198,255,0.1);color:#6ec6ff;border:1px solid rgba(110,198,255,0.15)}
+  .tag-vn{background:rgba(233,69,96,0.1);color:#e94560;border:1px solid rgba(233,69,96,0.15)}
+
+  /* Bottom panel */
+  .bottom-panel{
+    margin-top:16px;width:100%;
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+
+  .position-indicator{
+    display:flex;align-items:center;gap:6px;
+    background:rgba(212,168,71,0.08);
+    border:1px solid rgba(212,168,71,0.2);
+    border-radius:12px;
+    padding:10px 20px;
+    text-align:center;
+    opacity:0;transition:opacity 0.8s;
+  }
+  .position-indicator.visible{opacity:1}
+  .position-indicator .pi-text{
+    font-size:clamp(12px,2.8vw,16px);
+    font-weight:700;color:#d4a847;
+  }
+  .position-indicator .pi-arrow{font-size:clamp(16px,4vw,24px)}
+
+  /* Vote prompt */
+  .vote-prompt{
+    background:rgba(233,69,96,0.08);
+    border:1px solid rgba(233,69,96,0.2);
+    border-radius:10px;
+    padding:12px 20px;
+    text-align:center;
+    max-width:600px;
+    opacity:0;transition:opacity 0.8s;
+  }
+  .vote-prompt.visible{opacity:1}
+  .vote-prompt .vp-text{font-size:clamp(12px,2.8vw,15px);color:#e94560;font-weight:600;line-height:1.4}
+
+  /* INFO */
+  .info{width:100%;max-width:950px;margin-top:10px;min-height:60px;padding:0 4px}
+  .step-badge{
+    display:inline-block;
+    background:linear-gradient(135deg,#d4a847,#b8903a);
+    color:#0c0a08;font-size:clamp(10px,2.5vw,13px);font-weight:700;
+    padding:3px 14px;border-radius:20px;margin-bottom:4px;
+  }
+  .step-title{font-size:clamp(15px,3.3vw,22px);font-weight:900;margin-bottom:3px;color:#e8dcc8}
+  .step-desc{font-size:clamp(12px,2.7vw,15px);color:#a0947e;line-height:1.5}
+
+  /* PROGRESS */
+  .progress-wrap{width:100%;max-width:950px;margin-top:8px;display:flex;align-items:center;gap:8px}
+  .progress-bar{flex:1;height:4px;background:#1a150e;border-radius:2px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#4a7a35 0%,#d4a847 70%,#e94560 100%);transition:width 0.8s;width:0%}
+  .progress-text{font-size:11px;color:#5a4d3a;min-width:35px;text-align:right}
+
+  /* CONTROLS */
+  .controls{margin-top:10px;display:flex;gap:10px}
+  .btn{
+    padding:10px 28px;border:none;border-radius:25px;
+    font-size:clamp(13px,3vw,16px);font-weight:700;
+    cursor:pointer;transition:all 0.3s;letter-spacing:0.5px;
+  }
+  .btn-next{background:linear-gradient(135deg,#d4a847,#b8903a);color:#0c0a08;box-shadow:0 4px 15px rgba(212,168,71,0.3)}
+  .btn-next:hover{transform:scale(1.05)}
+  .btn-next:active{transform:scale(0.97)}
+  .btn-back{background:transparent;color:#5a4d3a;border:2px solid #2a2015}
+  .btn-back:hover{color:#8b7355;border-color:#5a4d3a}
+</style>
+</head>
+<body>
+<div class="container">
+  <div style="text-align:center;color:#d4a847;font-size:20px">⚔️ 🏛️ ⚔️</div>
+  <h1>7 GIAI ĐOẠN CỦA ĐẾ CHẾ</h1>
+  <div class="subtitle">Mô hình lặp lại trong SUỐT lịch sử</div>
+
+  <div class="timeline-wrap" id="timeline">
+    <!-- Stages will be built by JS -->
+  </div>
+
+  <div class="bottom-panel">
+    <div class="position-indicator" id="posIndicator">
+      <div class="pi-arrow">📍</div>
+      <div class="pi-text" id="posText">CHÚNG TA ĐANG Ở ĐÂY → Giai đoạn 6</div>
+    </div>
+    <div class="vote-prompt" id="votePrompt">
+      <div class="vp-text" id="voteText">🙋 Giơ tay nếu bạn đồng ý rằng Hoa Kỳ đang ở giai đoạn 6<br>🙋 Giơ tay nếu bạn nghĩ Việt Nam cũng đang ở giai đoạn 5-6</div>
+    </div>
+  </div>
+
+  <div class="info">
+    <div class="step-badge" id="stepBadge">GIỚI THIỆU</div>
+    <div class="step-title" id="stepTitle">7 Giai Đoạn Của Mọi Đế Chế</div>
+    <div class="step-desc" id="stepDesc">Mô hình này lặp lại trong SUỐT lịch sử. Mỗi giai đoạn: Hoa Kỳ đã qua chưa? Việt Nam đã qua chưa?</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0%</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-next" id="nextBtn" onclick="nextStep()">Tiếp theo →</button>
+    <button class="btn btn-back" onclick="prevStep()">← Quay lại</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const timeline=$('timeline');
+
+const stages=[
+  {
+    num:1, icon:'🪙', title:'Tiền tốt',
+    status:'passed', statusText:'ĐÃ QUA',
+    us:'1792-1913: Đô la = vàng. Tiêu chuẩn vàng.',
+    vn:'Thời phong kiến: vàng, bạc, tiền đồng có giá trị nội tại.',
+    detail:'Quốc gia bắt đầu với tiền THẬT — vàng hoặc bạc. Mỗi đồng tiền có giá trị nội tại. Không ai in thêm được.'
+  },
+  {
+    num:2, icon:'🏗️', title:'Công trình công cộng',
+    status:'passed', statusText:'ĐÃ QUA',
+    us:'Đường sắt xuyên lục địa, đập Hoover, hệ thống xa lộ.',
+    vn:'Hạ tầng, cầu đường, sân bay, metro, cao tốc.',
+    detail:'Khi thịnh vượng, quốc gia bắt đầu xây dựng lớn. Tốn tiền nhưng vẫn kiểm soát được.'
+  },
+  {
+    num:3, icon:'⚔️', title:'Quân đội khổng lồ',
+    status:'passed', statusText:'ĐÃ QUA',
+    us:'900 căn cứ quân sự ở 130 quốc gia. Gần nửa ngân sách.',
+    vn:'Quân đội lớn nhất Đông Nam Á. Chi quốc phòng tăng liên tục.',
+    detail:'Sức mạnh kinh tế → sức mạnh quân sự. Bắt đầu xây dựng quân đội vượt nhu cầu phòng thủ.'
+  },
+  {
+    num:4, icon:'💣', title:'Sử dụng quân đội',
+    status:'passed', statusText:'ĐÃ QUA',
+    us:'Iraq, Afghanistan, Libya, Syria — chiến tranh không ngừng.',
+    vn:'Chiến tranh biên giới, giải phóng miền Nam — tốn kém kinh khủng.',
+    detail:'Có quân đội lớn → DÙNG nó. Chiến tranh tốn kém → phải IN TIỀN để tài trợ. Đây là lúc vòng xoáy bắt đầu.'
+  },
+  {
+    num:5, icon:'🖨️', title:'Pha loãng tiền tệ',
+    status:'passed', statusText:'ĐÃ QUA & ĐANG TIẾP TỤC',
+    us:'1913 Fed ra đời. 1933 tịch thu vàng. 1971 Nixon cắt vàng. QE1-2-3-4.',
+    vn:'Đổi tiền 1985. Cung tiền M2 gấp 3 lần trong 10 năm (6,000→18,000 nghìn tỷ).',
+    detail:'Tiền thật → tiền giấy → tiền số trong máy tính. Mỗi bước, chính phủ có thể in NHIỀU HƠN. Và họ luôn làm vậy.'
+  },
+  {
+    num:6, icon:'😰', title:'Mất niềm tin',
+    status:'current', statusText:'ĐANG Ở ĐÂY',
+    us:'BRICS bỏ đô la. TQ tích trữ vàng. Zambia cấm đô la. De-dollarization.',
+    vn:'Dân đổ xô mua vàng mỗi khi bất ổn. Tỷ giá chợ đen ≠ tỷ giá chính thức.',
+    detail:'Dân và các nước bắt đầu NGHI NGỜ. Tìm cách thoát khỏi tiền pháp định. Mua vàng, mua BĐS, mua crypto — bất cứ thứ gì KHÔNG PHẢI tiền giấy.'
+  },
+  {
+    num:7, icon:'💀', title:'Đổ xô vào vàng — Sụp đổ',
+    status:'future', statusText:'SẮP ĐẾN',
+    us:'Chưa đến. Nhưng TẤT CẢ dấu hiệu cho thấy nó đang tiến gần.',
+    vn:'Chưa đến. Nhưng lịch sử cho thấy — không có ngoại lệ.',
+    detail:'Giai đoạn cuối: mất niềm tin hoàn toàn → đổ xô vào vàng/tài sản thật → tiền tệ sụp đổ → reset hệ thống. Đã xảy ra với MỌI đế chế trong lịch sử.'
+  }
+];
+
+// Build timeline HTML
+stages.forEach((s,i)=>{
+  const stageEl=document.createElement('div');
+  stageEl.className='stage';
+  stageEl.id='stage'+i;
+  stageEl.innerHTML=`
+    <div class="tl-line">
+      <div class="tl-dot">${s.icon}</div>
+      ${i<stages.length-1?'<div class="tl-connector"></div>':''}
+    </div>
+    <div class="stage-content">
+      <div class="stage-header">
+        <div class="stage-num">${s.num}</div>
+        <div class="stage-title">${s.title}</div>
+        <div class="stage-status status-${s.status}">${s.statusText}</div>
+      </div>
+      <div class="stage-details">
+        <div>${s.detail}</div>
+        <div class="country-row">
+          <div class="country-tag tag-us">🇺🇸 ${s.us}</div>
+          <div class="country-tag tag-vn">🇻🇳 ${s.vn}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  timeline.appendChild(stageEl);
+});
+
+const infoSteps=[
+  {
+    showUpTo:-1, badge:'GIỚI THIỆU',
+    title:'7 Giai Đoạn Của Mọi Đế Chế',
+    desc:'Mô hình này lặp lại trong SUỐT lịch sử nhân loại. La Mã, Tây Ban Nha, Anh, và bây giờ Mỹ. Mỗi giai đoạn tôi sẽ hỏi: Hoa Kỳ đã qua chưa? Việt Nam đã qua chưa?',
+    pos:false, vote:false
+  },
+  {
+    showUpTo:0, focus:0, badge:'GIAI ĐOẠN I',
+    title:'🪙 Tiền tốt — Vàng & Bạc',
+    desc:'Bắt đầu với tiền THẬT. Mỹ: đô la = vàng (1792-1913). VN: vàng, bạc, tiền đồng. Mỗi đồng có giá trị NỘI TẠI — không ai in thêm được.',
+    pos:false, vote:false
+  },
+  {
+    showUpTo:1, focus:1, badge:'GIAI ĐOẠN II',
+    title:'🏗️ Xây dựng công trình lớn',
+    desc:'Thịnh vượng → xây dựng. Mỹ: đường sắt, đập Hoover. VN: cầu đường, sân bay, metro. Vẫn kiểm soát được... tạm thời.',
+    pos:false, vote:false
+  },
+  {
+    showUpTo:2, focus:2, badge:'GIAI ĐOẠN III',
+    title:'⚔️ Quân đội khổng lồ',
+    desc:'Mỹ: 900 căn cứ ở 130 nước, gần nửa ngân sách cho quốc phòng. VN: quân đội lớn nhất Đông Nam Á. Sức mạnh kinh tế biến thành sức mạnh quân sự.',
+    pos:false, vote:false
+  },
+  {
+    showUpTo:3, focus:3, badge:'GIAI ĐOẠN IV',
+    title:'💣 Sử dụng quân đội — Chiến tranh',
+    desc:'Có quân đội lớn → DÙNG nó. Mỹ: Iraq, Afghanistan, Libya. VN: chiến tranh biên giới. Chiến tranh tốn kém → phải IN TIỀN. Vòng xoáy bắt đầu.',
+    pos:false, vote:false
+  },
+  {
+    showUpTo:4, focus:4, badge:'GIAI ĐOẠN V',
+    title:'🖨️ Pha loãng tiền tệ — IN TIỀN',
+    desc:'Mỹ: Fed 1913, tịch thu vàng 1933, cắt vàng 1971, QE không giới hạn. VN: đổi tiền 1985, M2 gấp 3x trong 10 năm. ĐÃ QUA VÀ ĐANG TIẾP TỤC.',
+    pos:false, vote:false
+  },
+  {
+    showUpTo:5, focus:5, badge:'GIAI ĐOẠN VI',
+    title:'😰 Mất niềm tin — ĐANG Ở ĐÂY',
+    desc:'Mỹ: BRICS bỏ đô la, TQ mua vàng điên cuồng, de-dollarization. VN: dân xếp hàng mua vàng, tỷ giá chợ đen ≠ chính thức. ĐANG Ở GIAI ĐOẠN NÀY.',
+    pos:true, vote:false
+  },
+  {
+    showUpTo:6, focus:6, badge:'GIAI ĐOẠN VII',
+    title:'💀 Sụp đổ — Chưa đến, nhưng...',
+    desc:'Giai đoạn cuối: mất niềm tin hoàn toàn → đổ xô vào vàng → tiền tệ chết → reset. Đã xảy ra với MỌI đế chế. La Mã, Anh, Tây Ban Nha. Không ngoại lệ.',
+    pos:true, vote:true
+  }
+];
+
+let current=0;
+
+function applyStep(i){
+  const s=infoSteps[i];
+
+  // Show/hide stages
+  stages.forEach((_,idx)=>{
+    const el=document.getElementById('stage'+idx);
+    if(idx<=s.showUpTo){
+      el.classList.add('visible');
+      el.classList.remove('current');
+      if(idx===s.focus) el.classList.add('current');
+      else el.classList.remove('current');
+
+      // Set status classes
+      const stg=stages[idx];
+      el.classList.toggle('passed',stg.status==='passed');
+      el.classList.toggle('future',stg.status==='future');
+    }else{
+      el.classList.remove('visible','current','passed','future');
+    }
+  });
+
+  $('stepBadge').textContent=s.badge;
+  $('stepTitle').textContent=s.title;
+  $('stepDesc').textContent=s.desc;
+
+  $('posIndicator').classList.toggle('visible',!!s.pos);
+  $('votePrompt').classList.toggle('visible',!!s.vote);
+
+  const pct=Math.round((i/(infoSteps.length-1))*100);
+  $('progressFill').style.width=pct+'%';
+  $('progressText').textContent=pct+'%';
+
+  if(i>=infoSteps.length-1){
+    $('nextBtn').textContent='🔄 Xem lại';
+    $('nextBtn').style.background='linear-gradient(135deg,#8b7355,#5a4d3a)';
+  }else{
+    $('nextBtn').textContent='Tiếp theo →';
+    $('nextBtn').style.background='linear-gradient(135deg,#d4a847,#b8903a)';
+  }
+}
+
+function nextStep(){
+  if(current>=infoSteps.length-1){current=0}else{current++}
+  applyStep(current);
+}
+function prevStep(){
+  if(current>0){current--;applyStep(current)}
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ')nextStep();
+  if(e.key==='ArrowLeft')prevStep();
+});
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{
+  const d=tx-e.changedTouches[0].clientX;
+  if(d>50)nextStep();
+  if(d<-50)prevStep();
+});
+
+applyStep(0);
+</script>
+</body>
+</html>

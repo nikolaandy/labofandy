@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Dự Trữ Một Phần — Ngân Hàng Nhân Bản Tiền</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;600;700;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;user-select:none}
+  body{
+    font-family:'Inter',sans-serif;
+    background:#0c0a08;
+    color:#e8dcc8;
+    overflow-x:hidden;
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .container{width:100%;max-width:950px;padding:16px;display:flex;flex-direction:column;align-items:center}
+
+  h1{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(16px,4vw,28px);
+    color:#d4a847;
+    text-align:center;margin-bottom:4px;
+    text-shadow:0 0 20px rgba(212,168,71,0.3);
+    letter-spacing:2px;
+  }
+  .subtitle{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(10px,2.3vw,14px);
+    color:#8b7355;margin-bottom:14px;text-align:center;
+    letter-spacing:2px;text-transform:uppercase;
+  }
+
+  /* SCENE */
+  .scene{
+    position:relative;width:100%;
+    min-height:380px;
+    background:linear-gradient(180deg,#0c0a08,#1a150e,#0c0a08);
+    border:2px solid #8b7355;border-radius:12px;
+    padding:16px;overflow:hidden;
+  }
+  .scene::before{
+    content:'';position:absolute;inset:4px;
+    border:1px solid rgba(139,115,85,0.2);border-radius:8px;pointer-events:none;
+  }
+
+  /* BANK ROW */
+  .bank-rows{
+    display:flex;flex-direction:column;gap:12px;
+    width:100%;
+  }
+
+  .bank-row{
+    display:flex;align-items:center;gap:8px;
+    opacity:0;transform:translateX(-20px);
+    transition:all 0.8s ease;
+    min-height:60px;
+  }
+  .bank-row.visible{opacity:1;transform:translateX(0)}
+
+  .bank-round{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(10px,2.2vw,13px);
+    color:#d4a847;font-weight:700;
+    min-width:clamp(50px,12vw,80px);
+    text-align:center;
+  }
+
+  .money-stack{
+    display:flex;gap:3px;flex-wrap:wrap;flex:1;
+    align-items:center;
+  }
+
+  .bill{
+    width:clamp(28px,7vw,42px);
+    height:clamp(18px,4.5vw,28px);
+    border-radius:4px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(7px,1.8vw,10px);
+    font-weight:700;
+    transition:all 0.5s;
+    position:relative;
+  }
+  .bill-reserve{
+    background:linear-gradient(135deg,#2a3520,#1a2510);
+    border:1px solid #4a7a35;
+    color:#7bc55a;
+  }
+  .bill-loaned{
+    background:linear-gradient(135deg,#352a20,#251a10);
+    border:1px solid #d4a847;
+    color:#d4a847;
+  }
+
+  .arrow-right{
+    font-size:clamp(14px,3vw,20px);
+    color:#d4a847;
+    min-width:20px;text-align:center;
+  }
+
+  .bank-icon{font-size:clamp(16px,4vw,24px)}
+
+  .row-total{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(11px,2.5vw,15px);
+    font-weight:700;
+    min-width:clamp(50px,12vw,80px);
+    text-align:right;
+  }
+  .row-total .amount{color:#d4a847}
+  .row-total .label{font-size:clamp(7px,1.6vw,9px);color:#8b7355;display:block}
+
+  /* ACCUMULATOR */
+  .accumulator{
+    margin-top:16px;
+    display:flex;align-items:center;justify-content:center;gap:16px;
+    flex-wrap:wrap;
+  }
+  .acc-box{
+    background:rgba(212,168,71,0.08);
+    border:2px solid rgba(212,168,71,0.3);
+    border-radius:12px;
+    padding:12px 20px;
+    text-align:center;
+    transition:all 0.8s;
+  }
+  .acc-box .acc-label{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(9px,2vw,12px);
+    color:#8b7355;
+    letter-spacing:1px;
+  }
+  .acc-box .acc-value{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(22px,5vw,36px);
+    font-weight:900;
+    color:#d4a847;
+    text-shadow:0 0 15px rgba(212,168,71,0.3);
+  }
+  .acc-box .acc-sub{
+    font-size:clamp(9px,2vw,12px);
+    color:#6b5a42;
+    margin-top:2px;
+  }
+
+  .multiplier{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(14px,3.5vw,22px);
+    font-weight:900;
+    color:#e94560;
+    text-align:center;
+    opacity:0;
+    transition:opacity 0.8s;
+  }
+  .multiplier.visible{opacity:1}
+
+  /* COMPARE */
+  .compare-section{
+    margin-top:16px;
+    display:flex;gap:12px;
+    justify-content:center;
+    flex-wrap:wrap;
+    opacity:0;transition:opacity 0.8s;
+  }
+  .compare-section.visible{opacity:1}
+  .compare-card{
+    background:rgba(212,168,71,0.06);
+    border:1px solid rgba(212,168,71,0.2);
+    border-radius:10px;
+    padding:14px 20px;
+    text-align:center;
+    min-width:140px;
+  }
+  .compare-card .cc-flag{font-size:28px;margin-bottom:4px}
+  .compare-card .cc-rate{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(20px,5vw,32px);
+    font-weight:900;
+    margin:4px 0;
+  }
+  .compare-card .cc-label{font-size:clamp(9px,2vw,11px);color:#8b7355}
+  .compare-card .cc-mult{font-size:clamp(12px,3vw,16px);color:#e94560;font-weight:700;margin-top:4px}
+  .cc-us .cc-rate{color:#6ec6ff}
+  .cc-vn .cc-rate{color:#e94560}
+
+  /* Quote */
+  .quote-box{
+    margin-top:14px;
+    background:linear-gradient(135deg,rgba(26,21,14,0.95),rgba(12,10,8,0.95));
+    border:1px solid rgba(212,168,71,0.3);
+    border-radius:8px;
+    padding:10px 16px;
+    font-size:clamp(10px,2.2vw,13px);
+    color:#c4b49a;
+    text-align:center;
+    line-height:1.4;
+    font-style:italic;
+    opacity:0;transition:opacity 0.8s;
+  }
+  .quote-box.visible{opacity:1}
+  .quote-box em{color:#d4a847;font-style:normal;font-weight:700}
+
+  /* INFO */
+  .info{width:100%;max-width:950px;margin-top:12px;min-height:85px;padding:0 4px}
+  .step-badge{
+    display:inline-block;
+    background:linear-gradient(135deg,#d4a847,#b8903a);
+    color:#0c0a08;font-family:'Inter',sans-serif;
+    font-size:clamp(10px,2.5vw,13px);font-weight:700;
+    padding:3px 14px;border-radius:20px;margin-bottom:6px;letter-spacing:1px;
+  }
+  .step-title{
+    font-family:'Inter',sans-serif;
+    font-size:clamp(15px,3.3vw,22px);font-weight:700;
+    margin-bottom:4px;line-height:1.2;color:#e8dcc8;
+  }
+  .step-desc{font-size:clamp(12px,2.7vw,15px);color:#a0947e;line-height:1.5}
+
+  /* PROGRESS */
+  .progress-wrap{width:100%;max-width:950px;margin-top:10px;display:flex;align-items:center;gap:8px}
+  .progress-bar{flex:1;height:4px;background:#1a150e;border-radius:2px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#8b7355,#d4a847);transition:width 0.8s;width:0%}
+  .progress-text{font-size:11px;color:#5a4d3a;min-width:35px;text-align:right;font-family:'Inter',sans-serif}
+
+  /* CONTROLS */
+  .controls{margin-top:12px;display:flex;gap:10px}
+  .btn{
+    padding:10px 28px;border:none;border-radius:25px;
+    font-size:clamp(13px,3vw,16px);font-weight:700;
+    cursor:pointer;transition:all 0.3s;font-family:'Inter',sans-serif;letter-spacing:1px;
+  }
+  .btn-next{background:linear-gradient(135deg,#d4a847,#b8903a);color:#0c0a08;box-shadow:0 4px 15px rgba(212,168,71,0.3)}
+  .btn-next:hover{transform:scale(1.05)}
+  .btn-next:active{transform:scale(0.97)}
+  .btn-back{background:transparent;color:#5a4d3a;border:2px solid #2a2015}
+  .btn-back:hover{color:#8b7355;border-color:#5a4d3a}
+
+  .legend{
+    display:flex;gap:16px;justify-content:center;margin-bottom:10px;
+    font-size:clamp(9px,2vw,11px);
+  }
+  .legend-item{display:flex;align-items:center;gap:4px}
+  .legend-dot{width:12px;height:12px;border-radius:3px}
+  .legend-dot.reserve{background:#4a7a35}
+  .legend-dot.loaned{background:#d4a847}
+</style>
+</head>
+<body>
+<div class="container">
+  <div style="text-align:center;color:#d4a847">🏛️ ⚜️ 🏛️</div>
+  <h1>DỰ TRỮ MỘT PHẦN</h1>
+  <div class="subtitle">⸻ Ngân hàng NHÂN BẢN tiền tệ ⸻</div>
+
+  <div class="scene" id="scene">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot reserve"></div> Dự trữ (giữ lại)</div>
+      <div class="legend-item"><div class="legend-dot loaned"></div> Cho vay</div>
+    </div>
+
+    <div class="bank-rows" id="bankRows"></div>
+
+    <div class="accumulator" id="accumulator">
+      <div class="acc-box">
+        <div class="acc-label">TỔNG TIỀN TRONG HỆ THỐNG</div>
+        <div class="acc-value" id="totalMoney">$100</div>
+        <div class="acc-sub" id="totalSub">Ban đầu: $100</div>
+      </div>
+    </div>
+
+    <div class="multiplier" id="multiplier"></div>
+
+    <div class="compare-section" id="compareSection">
+      <div class="compare-card cc-us">
+        <div class="cc-flag">🇺🇸</div>
+        <div class="cc-label">Dự trữ bắt buộc</div>
+        <div class="cc-rate">10%</div>
+        <div class="cc-label">$1 → $10</div>
+        <div class="cc-mult">× 10</div>
+      </div>
+      <div style="display:flex;align-items:center;font-size:28px;color:#8b7355">⚔️</div>
+      <div class="compare-card cc-vn">
+        <div class="cc-flag">🇻🇳</div>
+        <div class="cc-label">Dự trữ bắt buộc</div>
+        <div class="cc-rate">3%</div>
+        <div class="cc-label">100tr → 3,333tr</div>
+        <div class="cc-mult">× 33</div>
+      </div>
+    </div>
+
+    <div class="quote-box" id="quoteBox">
+      <em>"91% tiền tệ Việt Nam KHÔNG TỒN TẠI dưới dạng tiền mặt.<br>Nó chỉ là CON SỐ TRONG MÁY TÍNH.<br>Ngân hàng tạo ra nó bằng cách gõ số."</em>
+    </div>
+  </div>
+
+  <div class="info">
+    <div class="step-badge" id="stepBadge">KHỞI ĐẦU</div>
+    <div class="step-title" id="stepTitle">💰 $100 của bạn — An toàn trong két?</div>
+    <div class="step-desc" id="stepDesc">Bạn gửi $100 vào Vietcombank. Bạn NGHĨ nó nằm an toàn trong két sắt chờ bạn. NHƯNG... Bấm "Tiếp theo" để xem sự thật.</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0%</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-next" id="nextBtn" onclick="nextStep()">Tiếp theo →</button>
+    <button class="btn btn-back" onclick="prevStep()">← Quay lại</button>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const bankRows=$('bankRows');
+
+// Fractional reserve simulation with 10% ratio (US)
+const rounds=[
+  {deposit:100, reserve:10, loaned:90, bank:'🏦 VCB', total:100},
+  {deposit:90, reserve:9, loaned:81, bank:'🏦 BIDV', total:190},
+  {deposit:81, reserve:8.1, loaned:72.9, bank:'🏦 Vietin', total:271},
+  {deposit:72.9, reserve:7.29, loaned:65.61, bank:'🏦 TPBank', total:343.9},
+  {deposit:65.61, reserve:6.56, loaned:59.05, bank:'🏦 MB', total:409.5},
+  {deposit:59.05, reserve:5.9, loaned:53.14, bank:'🏦 Tech', total:468.6},
+];
+
+const steps=[
+  {
+    showRows:0, badge:"KHỞI ĐẦU",
+    title:"💰 $100 của bạn — An toàn trong két?",
+    desc:"Bạn gửi $100 vào Vietcombank. Bạn NGHĨ nó nằm an toàn trong két sắt chờ bạn. NHƯNG...",
+    total:'$100', totalSub:'Ban đầu: $100',
+    mult:'', compare:false, quote:false
+  },
+  {
+    showRows:1, badge:"VÒNG I",
+    title:"🏦 Ngân hàng giữ 10%, cho vay 90%",
+    desc:"VCB giữ lại $10 (dự trữ bắt buộc 10%). $90 còn lại? CHO VAY mà KHÔNG NÓI BẠN. Tài khoản bạn vẫn hiện $100 — vì ngân hàng thay bằng 'tín dụng' — chỉ là CON SỐ gõ vào máy tính.",
+    total:'$190', totalSub:'$100 của bạn + $90 cho vay = HỆ THỐNG có $190',
+    mult:'× 1.9', compare:false, quote:false
+  },
+  {
+    showRows:2, badge:"VÒNG II",
+    title:"🔄 Người vay gửi $90, ngân hàng lặp lại",
+    desc:"Người vay $90 mua nhà, trả cho người bán. Người bán gửi $90 vào BIDV. BIDV giữ $9, cho vay $81. Tổng tiền trong hệ thống: $271!",
+    total:'$271', totalSub:'Vẫn chỉ $100 tiền thật → $271 trong hệ thống',
+    mult:'× 2.7', compare:false, quote:false
+  },
+  {
+    showRows:3, badge:"VÒNG III",
+    title:"🔄 Lặp lại... lặp lại...",
+    desc:"$81 gửi vào VietinBank → giữ $8.1 → cho vay $72.9. Pattern giống hệt. Mỗi vòng tiền mới được TẠO RA từ... không gì cả.",
+    total:'$344', totalSub:'$100 ban đầu đang biến thành $344',
+    mult:'× 3.4', compare:false, quote:false
+  },
+  {
+    showRows:4, badge:"VÒNG IV",
+    title:"📈 $100 → $410 → ... → $1,000",
+    desc:"Tiếp tục vài vòng nữa... $100 ban đầu tạo ra gần $1,000 trong hệ thống. NHÂN 10 LẦN. Với tỷ lệ dự trữ 10%.",
+    total:'$410', totalSub:'Tiếp tục → cuối cùng đạt ~$1,000',
+    mult:'× 4.1 → × 10', compare:false, quote:false
+  },
+  {
+    showRows:4, badge:"SO SÁNH",
+    title:"🇺🇸 vs 🇻🇳 — Mỹ 10% vs Việt Nam 3%",
+    desc:"Ở Mỹ, dự trữ 10% → $1 tạo $10. Ở Việt Nam, dự trữ BẮT BUỘC cho tiền gửi VND dưới 12 tháng là bao nhiêu? BA PHẦN TRĂM. 3%. Nghĩa là 100 triệu có thể tạo ra HƠN 3,000 TRIỆU!",
+    total:'×33', totalSub:'100 triệu → 3,333 triệu (lý thuyết)',
+    mult:'🇻🇳 GẤP 33 LẦN', compare:true, quote:false
+  },
+  {
+    showRows:4, badge:"SỰ THẬT",
+    title:"💻 91% tiền VN chỉ là CON SỐ TRONG MÁY TÍNH",
+    desc:"Bây giờ bạn hiểu tại sao 91% tiền tệ Việt Nam KHÔNG TỒN TẠI dưới dạng tiền mặt. Ngân hàng tạo ra nó bằng cách GÕ SỐ. Tiền bạn thấy trong app ngân hàng? Phần lớn chưa bao giờ được in ra.",
+    total:'91%', totalSub:'tiền VN chỉ tồn tại dưới dạng số',
+    mult:'', compare:false, quote:true
+  }
+];
+
+let current=0;
+
+function buildRow(i){
+  const r=rounds[i];
+  const row=document.createElement('div');
+  row.className='bank-row';
+  row.innerHTML=`
+    <div class="bank-round">${r.bank}</div>
+    <div class="money-stack">
+      <div class="bill bill-reserve">$${r.reserve%1===0?r.reserve:r.reserve.toFixed(1)}</div>
+      <div class="arrow-right">→</div>
+      ${Array(Math.min(Math.round(r.loaned/10),9)).fill(0).map(()=>
+        `<div class="bill bill-loaned">💵</div>`
+      ).join('')}
+    </div>
+    <div class="row-total">
+      <div class="amount">$${r.loaned%1===0?r.loaned:r.loaned.toFixed(0)}</div>
+      <div class="label">cho vay</div>
+    </div>
+  `;
+  bankRows.appendChild(row);
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{row.classList.add('visible')});
+  });
+}
+
+function applyStep(i){
+  const s=steps[i];
+
+  // Build rows up to showRows
+  const existingRows=bankRows.querySelectorAll('.bank-row').length;
+  if(s.showRows>existingRows){
+    for(let r=existingRows;r<s.showRows;r++){
+      setTimeout(()=>buildRow(r), (r-existingRows)*300);
+    }
+  }
+  // Hide rows if going back
+  const allRows=bankRows.querySelectorAll('.bank-row');
+  allRows.forEach((row,idx)=>{
+    row.style.display=idx<s.showRows?'flex':'none';
+  });
+
+  $('totalMoney').textContent=s.total;
+  $('totalSub').textContent=s.totalSub;
+  $('multiplier').textContent=s.mult;
+  $('multiplier').classList.toggle('visible',!!s.mult);
+  $('compareSection').classList.toggle('visible',!!s.compare);
+  $('quoteBox').classList.toggle('visible',!!s.quote);
+
+  $('stepBadge').textContent=s.badge;
+  $('stepTitle').textContent=s.title;
+  $('stepDesc').textContent=s.desc;
+
+  const pct=Math.round((i/(steps.length-1))*100);
+  $('progressFill').style.width=pct+'%';
+  $('progressText').textContent=pct+'%';
+
+  if(i>=steps.length-1){
+    $('nextBtn').textContent='🔄 Xem lại';
+    $('nextBtn').style.background='linear-gradient(135deg,#8b7355,#5a4d3a)';
+  }else{
+    $('nextBtn').textContent='Tiếp theo →';
+    $('nextBtn').style.background='linear-gradient(135deg,#d4a847,#b8903a)';
+  }
+}
+
+function nextStep(){
+  if(current>=steps.length-1){
+    current=0;
+    bankRows.innerHTML='';
+  }else{
+    current++;
+  }
+  applyStep(current);
+}
+function prevStep(){
+  if(current>0){current--;applyStep(current)}
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ')nextStep();
+  if(e.key==='ArrowLeft')prevStep();
+});
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{
+  const d=tx-e.changedTouches[0].clientX;
+  if(d>50)nextStep();
+  if(d<-50)prevStep();
+});
+
+applyStep(0);
+</script>
+</body>
+</html>
