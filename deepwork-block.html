@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deepwork Block</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0e0e14;
+  color: #e0e0e8;
+  min-height: 100vh;
+  padding: 28px 32px;
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 36px;
+}
+.logo { font-size: 26px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+.logo em { color: #ff5c1a; font-style: normal; }
+.logo small { font-size: 13px; font-weight: 400; color: #555; margin-left: 10px; }
+
+.btn-new {
+  background: #ff5c1a;
+  color: #fff;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background .15s;
+}
+.btn-new:hover { background: #e04d0f; }
+
+/* ── Day section ── */
+.day-block { margin-bottom: 36px; }
+
+.day-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-left: 2px;
+}
+.day-date {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ff5c1a;
+  background: rgba(255,92,26,.1);
+  padding: 3px 10px;
+  border-radius: 5px;
+}
+.day-dow { font-size: 13px; color: #555; }
+.day-today-badge {
+  font-size: 11px;
+  background: #ff5c1a;
+  color: #fff;
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* ── Table ── */
+.task-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #16161f;
+  border-radius: 12px;
+  overflow: hidden;
+  table-layout: fixed;
+}
+.task-table colgroup col { }
+
+.task-table thead tr {
+  background: #1e1e2a;
+}
+.task-table th {
+  padding: 9px 10px;
+  font-size: 11px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+.task-table th.al { text-align: left; }
+
+.task-table td {
+  padding: 9px 10px;
+  border-top: 1px solid #1e1e2a;
+  font-size: 13px;
+  text-align: center;
+  vertical-align: middle;
+}
+.task-table td.al { text-align: left; }
+.task-table tbody tr:hover td { background: rgba(255,255,255,.018); }
+
+/* ── Cell types ── */
+.stt { color: #444; font-size: 12px; }
+.goal { font-weight: 500; color: #ddd; }
+.t { color: #999; font-family: 'SF Mono', monospace; font-size: 12px; }
+.vol { color: #888; font-size: 12px; }
+
+/* ── Mindfulness checkboxes ── */
+.mc-wrap {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.mc {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid #333;
+  border-radius: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .1s, border-color .1s;
+  user-select: none;
+}
+.mc:hover { border-color: #ff5c1a; }
+.mc.on {
+  background: #ff5c1a;
+  border-color: #ff5c1a;
+}
+.mc.on::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  border-radius: 1px;
+  display: block;
+}
+.lost-count { font-size: 10px; color: #555; margin-top: 3px; text-align: center; }
+
+/* ── Fire rating ── */
+.fire-wrap {
+  display: flex;
+  gap: 1px;
+  justify-content: center;
+  cursor: pointer;
+}
+.fire-wrap span {
+  font-size: 17px;
+  opacity: .18;
+  transition: opacity .12s, transform .1s;
+  cursor: pointer;
+  user-select: none;
+}
+.fire-wrap span:hover { opacity: .6; transform: scale(1.15); }
+.fire-wrap span.on { opacity: 1; }
+
+/* ── Notes ── */
+.notes-inp {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #aaa;
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+}
+.notes-inp:focus { color: #ddd; }
+.notes-inp::placeholder { color: #3a3a4a; }
+
+/* ── Add row button ── */
+.add-row td { padding: 6px 10px; }
+.btn-add-row {
+  width: 100%;
+  background: transparent;
+  border: 1.5px dashed #2a2a38;
+  color: #444;
+  padding: 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: border-color .15s, color .15s;
+}
+.btn-add-row:hover { border-color: #ff5c1a; color: #ff5c1a; }
+
+/* ── Delete btn ── */
+.del-btn {
+  background: none;
+  border: none;
+  color: #333;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: color .15s;
+}
+.del-btn:hover { color: #e05454; }
+
+/* ── Modal ── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+.overlay.hidden { display: none; }
+
+.modal {
+  background: #1a1a24;
+  border: 1px solid #2a2a38;
+  border-radius: 16px;
+  padding: 28px 30px;
+  width: 430px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.6);
+}
+.modal h3 { font-size: 18px; margin-bottom: 22px; color: #fff; }
+
+.fg { margin-bottom: 16px; }
+.fg label { display: block; font-size: 12px; color: #666; margin-bottom: 6px; }
+.fg input {
+  width: 100%;
+  background: #22222e;
+  border: 1px solid #2e2e3e;
+  color: #e0e0e8;
+  padding: 10px 13px;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color .15s;
+}
+.fg input:focus { border-color: #ff5c1a; }
+
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.end-hint { font-size: 11px; color: #555; margin-top: 4px; }
+
+.mactions { display: flex; gap: 10px; margin-top: 24px; }
+.btn-ok {
+  flex: 1;
+  background: #ff5c1a;
+  color: #fff;
+  border: none;
+  padding: 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background .15s;
+}
+.btn-ok:hover { background: #e04d0f; }
+.btn-cancel {
+  flex: 1;
+  background: #22222e;
+  color: #aaa;
+  border: none;
+  padding: 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* ── Empty ── */
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: #3a3a4a;
+}
+.empty p { font-size: 15px; margin-bottom: 8px; }
+.empty small { font-size: 13px; }
+
+/* ── Stats bar ── */
+.stats-bar {
+  display: flex;
+  gap: 24px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  background: #12121a;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #555;
+}
+.stats-bar span b { color: #aaa; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Deepwork <em>Block</em> <small>Focus tracker</small></div>
+  <button class="btn-new" onclick="openModal()">+ Task mới</button>
+</div>
+
+<div id="app"></div>
+
+<!-- Modal -->
+<div id="overlay" class="overlay hidden">
+  <div class="modal">
+    <h3>Thêm task</h3>
+
+    <div class="fg">
+      <label>Mục tiêu</label>
+      <input id="f-goal" type="text" placeholder="VD: Brainstorm cộng đồng lead" autocomplete="off" />
+    </div>
+
+    <div class="frow">
+      <div class="fg">
+        <label>Start</label>
+        <input id="f-start" type="time" />
+      </div>
+      <div class="fg">
+        <label>Volume (phút)</label>
+        <input id="f-vol" type="number" min="1" max="480" placeholder="30" />
+      </div>
+    </div>
+
+    <div class="fg">
+      <label>End <span style="color:#444">(tự động, có thể sửa)</span></label>
+      <input id="f-end" type="time" />
+      <div class="end-hint" id="end-hint">—</div>
+    </div>
+
+    <div class="mactions">
+      <button class="btn-cancel" onclick="closeModal()">Hủy</button>
+      <button class="btn-ok" onclick="saveTask()">Thêm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Utils ──────────────────────────────────────────────────────────────────
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function addMins(hhmm, mins) {
+  if (!hhmm || !mins) return '';
+  const [h, m] = hhmm.split(':').map(Number);
+  const t = h * 60 + m + Number(mins);
+  return `${String(Math.floor(t / 60) % 24).padStart(2,'0')}:${String(t % 60).padStart(2,'0')}`;
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function nowHHMM() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+const DOW = ['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+function fmtDate(str) {
+  const d = new Date(str + 'T00:00:00');
+  const day = String(d.getDate()).padStart(2,'0');
+  const mon = String(d.getMonth()+1).padStart(2,'0');
+  return { label: `${day}/${mon}`, dow: DOW[d.getDay()] };
+}
+
+function esc(s) {
+  return String(s||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── State ──────────────────────────────────────────────────────────────────
+let DB = JSON.parse(localStorage.getItem('dwb-tasks') || '[]');
+let modalDate = null;
+
+function persist() { localStorage.setItem('dwb-tasks', JSON.stringify(DB)); }
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById('app');
+
+  // Group by date, newest first
+  const groups = {};
+  DB.forEach(t => { (groups[t.date] = groups[t.date] || []).push(t); });
+
+  // Ensure today always shows
+  const td = todayStr();
+  if (!groups[td]) groups[td] = [];
+
+  const dates = Object.keys(groups).sort().reverse();
+
+  if (dates.length === 0 || (dates.length === 1 && groups[td].length === 0)) {
+    app.innerHTML = `
+      <div class="empty">
+        <p>Chưa có task nào hôm nay.</p>
+        <small>Nhấn <b>"+ Task mới"</b> để bắt đầu phiên deepwork đầu tiên.</small>
+      </div>`;
+    return;
+  }
+
+  app.innerHTML = dates.map(date => renderDay(date, groups[date])).join('');
+}
+
+function renderDay(date, tasks) {
+  const { label, dow } = fmtDate(date);
+  const isToday = date === todayStr();
+  const todayBadge = isToday ? '<span class="day-today-badge">Hôm nay</span>' : '';
+  const totalMins = tasks.reduce((s,t) => s + (Number(t.volume)||0), 0);
+  const totalLost = tasks.reduce((s,t) => s + t.mind.filter(Boolean).length, 0);
+
+  const rows = tasks.map((t, i) => renderRow(t, i+1)).join('');
+
+  return `
+<div class="day-block" id="day-${date}">
+  <div class="day-heading">
+    <span class="day-date">${label}</span>
+    <span class="day-dow">${dow}</span>
+    ${todayBadge}
+  </div>
+  <table class="task-table">
+    <colgroup>
+      <col style="width:38px">
+      <col style="width:220px">
+      <col style="width:68px">
+      <col style="width:55px">
+      <col style="width:68px">
+      <col>
+      <col style="width:82px">
+      <col style="width:200px">
+      <col style="width:30px">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th class="al">Mục tiêu</th>
+        <th>Start</th>
+        <th>Vol</th>
+        <th>End</th>
+        <th>Tỉnh thức — tick khi mất tập trung</th>
+        <th>Kết quả</th>
+        <th class="al">Đúc kết</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows}
+      <tr class="add-row">
+        <td colspan="9">
+          <button class="btn-add-row" onclick="openModal('${date}')">+ Thêm task</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  ${tasks.length > 0 ? `
+  <div class="stats-bar">
+    <span>${tasks.length} task</span>
+    <span>Tổng <b>${totalMins}</b> phút</span>
+    <span>Mất tập trung <b>${totalLost}</b> lần</span>
+  </div>` : ''}
+</div>`;
+}
+
+function renderRow(t, num) {
+  const checks = t.mind.map((on, i) =>
+    `<div class="mc${on?' on':''}" data-id="${t.id}" data-i="${i}" title="Lần ${i+1}"></div>`
+  ).join('');
+  const lost = t.mind.filter(Boolean).length;
+  const lostTxt = lost > 0 ? `<div class="lost-count">${lost}× mất tập trung</div>` : '';
+
+  const fires = [1,2,3].map(n =>
+    `<span data-id="${t.id}" data-r="${n}" class="${n <= t.rating ? 'on' : ''}">🔥</span>`
+  ).join('');
+
+  return `
+<tr data-task="${t.id}">
+  <td class="stt">${num}</td>
+  <td class="al goal">${esc(t.goal)}</td>
+  <td class="t">${t.start || '—'}</td>
+  <td class="vol">${t.volume ? t.volume+'m' : '—'}</td>
+  <td class="t">${t.end || '—'}</td>
+  <td>
+    <div class="mc-wrap" data-mc="${t.id}">${checks}</div>
+    ${lostTxt}
+  </td>
+  <td><div class="fire-wrap" data-fw="${t.id}">${fires}</div></td>
+  <td class="al">
+    <input class="notes-inp" data-notes="${t.id}"
+      value="${esc(t.notes)}" placeholder="Ghi chú kết quả...">
+  </td>
+  <td>
+    <button class="del-btn" data-del="${t.id}" title="Xóa">✕</button>
+  </td>
+</tr>`;
+}
+
+// ── Event delegation (avoid re-render killing input focus) ─────────────────
+document.getElementById('app').addEventListener('click', e => {
+  // mindfulness checkbox
+  const mc = e.target.closest('[data-mc] .mc');
+  if (mc) {
+    const id = mc.dataset.id;
+    const i = Number(mc.dataset.i);
+    const t = DB.find(x => x.id === id);
+    if (t) { t.mind[i] = !t.mind[i]; persist(); reRenderRow(t); }
+    return;
+  }
+
+  // fire rating
+  const fire = e.target.closest('[data-fw] span');
+  if (fire) {
+    const id = fire.closest('[data-fw]').dataset.fw;
+    const r = Number(fire.dataset.r);
+    const t = DB.find(x => x.id === id);
+    if (t) { t.rating = (t.rating === r) ? 0 : r; persist(); reRenderRow(t); }
+    return;
+  }
+
+  // delete
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    const id = del.dataset.del;
+    if (confirm('Xóa task này?')) {
+      DB = DB.filter(x => x.id !== id);
+      persist();
+      render();
+    }
+    return;
+  }
+});
+
+document.getElementById('app').addEventListener('blur', e => {
+  const inp = e.target.closest('[data-notes]');
+  if (inp) {
+    const t = DB.find(x => x.id === inp.dataset.notes);
+    if (t) { t.notes = inp.value; persist(); }
+  }
+}, true);
+
+// Partial re-render of a single row (keeps notes input untouched)
+function reRenderRow(t) {
+  const tr = document.querySelector(`tr[data-task="${t.id}"]`);
+  if (!tr) return;
+
+  // update mindfulness
+  const mcWrap = tr.querySelector('[data-mc]');
+  if (mcWrap) {
+    mcWrap.querySelectorAll('.mc').forEach((el, i) => {
+      el.classList.toggle('on', t.mind[i]);
+    });
+    // update lost count
+    const lost = t.mind.filter(Boolean).length;
+    let lostEl = tr.querySelector('.lost-count');
+    if (lost > 0) {
+      if (!lostEl) {
+        lostEl = document.createElement('div');
+        lostEl.className = 'lost-count';
+        mcWrap.parentNode.appendChild(lostEl);
+      }
+      lostEl.textContent = `${lost}× mất tập trung`;
+    } else if (lostEl) {
+      lostEl.remove();
+    }
+  }
+
+  // update fires
+  const fw = tr.querySelector('[data-fw]');
+  if (fw) {
+    fw.querySelectorAll('span').forEach((el, i) => {
+      el.classList.toggle('on', (i+1) <= t.rating);
+    });
+  }
+
+  // update stats bar
+  const dayBlock = tr.closest('.day-block');
+  if (dayBlock) updateStatsBar(dayBlock, t.date);
+}
+
+function updateStatsBar(dayBlock, date) {
+  const tasks = DB.filter(x => x.date === date);
+  const totalMins = tasks.reduce((s,t) => s + (Number(t.volume)||0), 0);
+  const totalLost = tasks.reduce((s,t) => s + t.mind.filter(Boolean).length, 0);
+  let bar = dayBlock.querySelector('.stats-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'stats-bar';
+    dayBlock.appendChild(bar);
+  }
+  bar.innerHTML = `
+    <span>${tasks.length} task</span>
+    <span>Tổng <b>${totalMins}</b> phút</span>
+    <span>Mất tập trung <b>${totalLost}</b> lần</span>`;
+}
+
+// ── Modal ──────────────────────────────────────────────────────────────────
+function openModal(date) {
+  modalDate = date || todayStr();
+  document.getElementById('f-goal').value = '';
+  document.getElementById('f-start').value = nowHHMM();
+  document.getElementById('f-vol').value = '';
+  document.getElementById('f-end').value = '';
+  document.getElementById('end-hint').textContent = '—';
+  document.getElementById('overlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('f-goal').focus(), 60);
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.add('hidden');
+}
+
+function saveTask() {
+  const goal = document.getElementById('f-goal').value.trim();
+  if (!goal) { document.getElementById('f-goal').focus(); return; }
+
+  const start = document.getElementById('f-start').value;
+  const vol   = document.getElementById('f-vol').value;
+  const end   = document.getElementById('f-end').value || addMins(start, vol);
+
+  const task = {
+    id: uid(),
+    date: modalDate,
+    goal,
+    start,
+    volume: vol ? Number(vol) : null,
+    end,
+    mind: Array(10).fill(false),
+    rating: 0,
+    notes: ''
+  };
+
+  DB.push(task);
+  persist();
+  closeModal();
+  render();
+
+  // Scroll to that day
+  setTimeout(() => {
+    const el = document.getElementById(`day-${modalDate}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 80);
+}
+
+// Auto-calc end preview while typing
+['f-start','f-vol'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    const s = document.getElementById('f-start').value;
+    const v = document.getElementById('f-vol').value;
+    const hint = document.getElementById('end-hint');
+    const endF = document.getElementById('f-end');
+    if (s && v) {
+      const calc = addMins(s, v);
+      hint.textContent = `Tự động: ${s} + ${v}m = ${calc}`;
+      if (!endF.dataset.manual) endF.value = calc;
+    } else {
+      hint.textContent = '—';
+    }
+  });
+});
+
+document.getElementById('f-end').addEventListener('input', function() {
+  this.dataset.manual = this.value ? '1' : '';
+  if (!this.value) delete this.dataset.manual;
+});
+
+// Close on overlay click / Escape
+document.getElementById('overlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && !document.getElementById('overlay').classList.contains('hidden')) {
+    const active = document.activeElement;
+    if (active && active.tagName !== 'TEXTAREA') saveTask();
+  }
+});
+
+// ── Boot ───────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
